@@ -379,7 +379,13 @@ export function mount(canvas: HTMLCanvasElement, kind: ModelKind, still: boolean
   resize();
   yaw = target();
   draw();
-  return () => {
+  /** Dims the scene for a stormy night and brightens it when lightning strikes. */
+  const light = (flash: number, night: boolean) => {
+    key.intensity = night ? 1.5 + 4 * flash : 2.2;
+    scene.environmentIntensity = night ? 0.5 + 0.9 * flash : 0.7;
+    wake();
+  };
+  const stop = () => {
     cancelAnimationFrame(frame);
     seen.disconnect();
     sized.disconnect();
@@ -398,4 +404,5 @@ export function mount(canvas: HTMLCanvasElement, kind: ModelKind, still: boolean
     sprite.dispose();
     renderer.dispose();
   };
+  return { light, stop };
 }

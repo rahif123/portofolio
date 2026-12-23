@@ -581,6 +581,13 @@ h1 {
 .model canvas:active {
   cursor: grabbing;
 }
+.model .storm {
+  opacity: 1;
+  pointer-events: none;
+}
+[data-theme="dark"] .stage-script {
+  background-image: url("/art/stage-script-open.png");
+}
 .model.is-live img {
   opacity: 0;
 }

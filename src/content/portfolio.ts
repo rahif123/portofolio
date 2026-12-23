@@ -1,0 +1,421 @@
+export type Lang = "en" | "id";
+export type Copy = Record<Lang, string>;
+export const bi = (en: string, id: string): Copy => ({ en, id });
+export const home = (lang: Lang) => (lang === "id" ? "/id/" : "/");
+export const profile = {
+  name: "Muhammad Radithia Fatir",
+  shortName: "Radithia Fatir",
+  university: "Universitas Riau",
+  origin:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    "https://radithia-fatir-fieldnotes.electcoin16.chatgpt.site",
+  email: "radithiyafathir@gmail.com",
+  cv: "/documents/muhammad-radithia-fatir-cv.pdf",
+  links: [
+    { name: "GitHub", url: "https://github.com/rahif123" },
+    { name: "Kaggle", url: "https://www.kaggle.com/RadithiaFatir" },
+  ] as { name: string; url: string }[],
+};
+export const ui = {
+  home: bi("Home", "Beranda"),
+  work: bi("Work", "Karya"),
+  about: bi("About", "Tentang"),
+  skills: bi("Skills", "Keahlian"),
+  contact: bi("Contact", "Kontak"),
+  intro: bi(
+    "I study Informatics at Universitas Riau and build machine learning models: forecasting prices, classifying images, and working out why a prediction went wrong.",
+    "Saya mahasiswa Teknik Informatika Universitas Riau. Saya membangun model pembelajaran mesin untuk memprediksi harga, mengenali gambar, dan mencari tahu mengapa sebuah prediksi meleset.",
+  ),
+  explore: bi("See my work", "Lihat karya"),
+  cv: bi("Download CV", "Unduh CV"),
+  selected: bi("Selected work", "Karya pilihan"),
+  rotate: bi("Drag any object to turn it.", "Geser objeknya untuk memutar."),
+  read: bi("Read the case study", "Baca studi kasus"),
+  aboutHeading: bi("About me", "Tentang saya"),
+  about1: bi(
+    "I like the part of a project where a model makes a surprising mistake and I get to find out why.",
+    "Bagian proyek yang paling saya sukai adalah saat prediksi model meleset dan saya bisa menelusuri penyebabnya.",
+  ),
+  about2: bi(
+    "Much of my time goes into checking data and labels, choosing a fair baseline, and designing validation that reflects what a model will actually face.",
+    "Saya banyak menghabiskan waktu untuk memeriksa data dan label, memilih pembanding yang adil, dan merancang validasi yang mewakili kondisi yang nantinya dihadapi model.",
+  ),
+  education: bi("Education", "Pendidikan"),
+  degree: bi(
+    "Bachelor’s degree in Informatics Engineering, in progress",
+    "Sarjana Teknik Informatika, sedang ditempuh",
+  ),
+  contactHeading: bi("Get in touch", "Hubungi saya"),
+  contactBody: bi(
+    "I’m open to internships and collaborations in data science, computer vision, and software development. Email is the easiest way to reach me.",
+    "Saya terbuka untuk magang dan kolaborasi di bidang sains data, visi komputer, dan pengembangan perangkat lunak. Cara termudah menghubungi saya adalah lewat email.",
+  ),
+  allWork: bi("All work", "Semua karya"),
+  data: bi("Data", "Data"),
+  method: bi("Method", "Metode"),
+  experiments: bi("Experiments", "Eksperimen"),
+  results: bi("Results and limitations", "Hasil dan keterbatasan"),
+  learned: bi("What I learned", "Yang saya pelajari"),
+  source: bi("Source code", "Kode sumber"),
+  earlier: bi("Earlier public scores", "Skor publik sebelumnya"),
+  next: bi("Next case study", "Studi kasus berikutnya"),
+  previous: bi("Previous case study", "Studi kasus sebelumnya"),
+  top: bi("Back to top", "Kembali ke atas"),
+  menu: bi("Menu", "Menu"),
+  skip: bi("Skip to content", "Langsung ke konten"),
+  tools: bi("Skills", "Keahlian"),
+  archive: bi("Other projects", "Proyek lainnya"),
+  credentials: bi("Achievements and certifications", "Pencapaian dan sertifikasi"),
+};
+export type Figure = {
+  src: string;
+  width: number;
+  height: number;
+  caption: Copy;
+};
+export type Project = {
+  slug: string;
+  title: Copy;
+  kind: "personal" | "competition";
+  category: Copy;
+  topic: Copy;
+  model: "chili" | "bottle" | "leaf" | "script";
+  modelAlt: Copy;
+  sign: Copy;
+  highlight?: { value: Copy; label: Copy };
+  summary: Copy;
+  dataset: Copy;
+  method: Copy;
+  steps: Copy[];
+  notes: Copy[];
+  results: Copy;
+  lesson: Copy;
+  publicScore: string | null;
+  scoreLabel?: Copy;
+  earlier?: string[];
+  figures: Figure[];
+  repo?: string;
+};
+export const projects: Project[] = [
+  {
+    slug: "chili-price-forecast",
+    title: bi("Forecasting chili prices in Riau", "Memprediksi harga cabai di Riau"),
+    kind: "personal",
+    category: bi("Time series forecasting", "Prediksi deret waktu"),
+    model: "chili",
+    sign: bi("Chili prices", "Harga cabai"),
+    modelAlt: bi("3D model of a red bird’s-eye chili", "Model 3D cabai rawit merah"),
+    highlight: {
+      value: bi("11.4%", "11,4%"),
+      label: bi("lower error, 20 market days ahead", "kesalahan lebih rendah, 20 hari pasar ke depan"),
+    },
+    topic: bi(
+      "Up to four weeks ahead, using prices from neighboring provinces",
+      "Sampai empat minggu ke depan, dengan bantuan harga provinsi tetangga",
+    ),
+    summary: bi(
+      "Chili prices often sit still, then jump. A small model that also watches three neighboring provinces beats the guess that prices will stay the same, from 3 to 20 market days ahead.",
+      "Harga cabai sering diam, lalu tiba-tiba melompat. Model kecil yang ikut memantau tiga provinsi tetangga mengalahkan tebakan bahwa harga akan tetap, untuk 3 sampai 20 hari pasar ke depan.",
+    ),
+    dataset: bi(
+      "I used 2,383 days of red bird’s-eye chili prices from traditional markets in Riau, June 2017 to December 2026, plus the same series for North Sumatra, Jambi, and South Sumatra. The figures originate from Bank Indonesia’s PIHPS price database and were pulled with SQL from a third-party warehouse. On 35% of days the price did not change at all, which makes “same as today” a tough baseline.",
+      "Saya memakai 2.383 hari harga cabai rawit merah di pasar tradisional Riau, Juni 2017 sampai Desember 2026, ditambah data yang sama untuk Sumatera Utara, Jambi, dan Sumatera Selatan. Datanya bersumber dari PIHPS Bank Indonesia dan diambil dengan SQL dari warehouse pihak ketiga. Pada 35% hari, harga tidak berubah sama sekali, sehingga tebakan “sama seperti hari ini” sulit dikalahkan.",
+    ),
+    method: bi(
+      "The final model is a median regression with nine features: how far the price sits from its usual level, how it compares with neighboring provinces, and its latest moves. The forecast is then pulled halfway back toward the current price. I chose the model on 2019–2022 and measured it on 2023–2026, retraining every 20 market days on past data only.",
+      "Model akhirnya adalah regresi median dengan sembilan fitur: jarak harga dari level biasanya, posisinya terhadap provinsi tetangga, dan pergerakan terakhirnya. Prediksinya lalu ditarik separuh jalan ke harga saat ini. Saya memilih model pada data 2019–2022 dan mengukurnya pada 2023–2026, dengan pelatihan ulang tiap 20 hari pasar yang hanya memakai data masa lalu.",
+    ),
+    steps: [
+      bi("Set a fair baseline", "Tetapkan pembanding yang adil"),
+      bi("Look for patterns before 2023", "Cari pola sebelum 2023"),
+      bi("Lock one model", "Kunci satu model"),
+      bi("Test on 2023–2026", "Uji pada 2023–2026"),
+    ],
+    notes: [
+      bi(
+        "My earlier attempt, XGBoost with 29 features, had a higher average error than the simple guess at 1, 3, and 7 days ahead. Two patterns turned out to matter more than model size: prices drift back toward their usual level, and Riau tends to follow its neighbors.",
+        "Percobaan awal saya, XGBoost dengan 29 fitur, punya rata-rata kesalahan lebih besar daripada tebakan sederhana untuk 1, 3, dan 7 hari ke depan. Dua pola ternyata lebih penting daripada ukuran model: harga cenderung kembali ke level biasanya, dan Riau cenderung mengikuti tetangganya.",
+      ),
+      bi(
+        "To check that the neighbors deserved the credit, I ran the same recipe without them. Adding their prices cut the error by a further 2.9% to 3.8% at 3, 7, and 14 days. At 20 days the gain was smaller and not statistically significant.",
+        "Untuk memastikan data tetangga memang berperan, saya menjalankan resep yang sama tanpa data itu. Menambahkan harga tetangga memangkas kesalahan 2,9% sampai 3,8% lagi pada 3, 7, dan 14 hari. Pada 20 hari tambahannya lebih kecil dan tidak signifikan secara statistik.",
+      ),
+    ],
+    publicScore: null,
+    results: bi(
+      "The improvement from 3 to 20 days is statistically significant and appears in every test year. Sudden spikes, like the one in late 2025, still catch the model off guard, and for the next day the simple guess remains unbeaten. Earlier versions were also evaluated on 2023–2026, so the forecast below is the real independent test.",
+      "Perbaikan pada 3 sampai 20 hari signifikan secara statistik dan muncul di setiap tahun uji. Lonjakan mendadak, seperti akhir 2025, masih luput dari model, dan untuk satu hari ke depan tebakan sederhana belum terkalahkan. Versi sebelumnya juga pernah dievaluasi pada 2023–2026, jadi prediksi di bawah inilah ujian independen yang sebenarnya.",
+    ),
+    lesson: bi(
+      "New information helped more than a bigger model. A strong, simple baseline also kept me honest: without it, my first model would have looked fine.",
+      "Informasi baru lebih membantu daripada model yang lebih besar. Pembanding sederhana yang kuat juga membuat saya jujur: tanpanya, model pertama saya akan terlihat baik-baik saja.",
+    ),
+    figures: [],
+  },
+  {
+    slug: "gelar-rasa-2026",
+    title: bi("Gelar Rasa 2026", "Gelar Rasa 2026"),
+    kind: "competition",
+    category: bi("Computer vision", "Visi komputer"),
+    model: "bottle",
+    sign: bi("Gelar Rasa", "Gelar Rasa"),
+    modelAlt: bi("3D model of a plastic bottle", "Model 3D botol plastik"),
+    highlight: {
+      value: bi("0.9236", "0,9236"),
+      label: bi("public leaderboard score", "skor papan peringkat publik"),
+    },
+    topic: bi("Waste image classification", "Klasifikasi citra sampah"),
+    summary: bi(
+      "Sorting waste into eight categories, from noisy training labels to a pair of specialists for plastic and glass.",
+      "Memilah sampah ke delapan kategori, mulai dari pemeriksaan label hingga model spesialis untuk plastik dan kaca.",
+    ),
+    dataset: bi(
+      "The competition supplied 1,920 training images and 480 test images across eight waste categories. Images of similar objects made both label quality and the choice of validation split important.",
+      "Kompetisi menyediakan 1.920 gambar latih dan 480 gambar uji untuk delapan kategori sampah. Kemiripan antarobjek membuat kualitas label dan pembagian data validasi penting.",
+    ),
+    method: bi(
+      "I explored visual features from DINOv2, hierarchical clustering, and candidate pseudo-labels to audit noisy groups. The final Hierarchical Cluster Refinement manifest contained 1,691 labeled training images. Each original K48 cluster stayed together in one of four validation folds.",
+      "Saya mengeksplorasi fitur visual DINOv2, pengelompokan hierarkis, dan kandidat pseudo-label untuk memeriksa kelompok dengan label meragukan. Manifest akhir Hierarchical Cluster Refinement memuat 1.691 gambar latih berlabel. Setiap kelompok K48 tetap utuh dalam satu dari empat fold.",
+    ),
+    steps: [
+      bi("Audit clusters", "Audit klaster"),
+      bi("Group folds", "Bagi per klaster"),
+      bi("Align OOF predictions", "Selaraskan prediksi OOF"),
+      bi("Blend specialists", "Gabungkan spesialis"),
+    ],
+    notes: [
+      bi(
+        "I compared ConvNeXt, fine-tuned DINOv2, and logistic regression on frozen DINOv2 features using 1,655 images with aligned out-of-fold predictions.",
+        "Saya membandingkan ConvNeXt, DINOv2 hasil fine-tuning, dan regresi logistik pada fitur DINOv2 beku menggunakan 1.655 gambar dengan prediksi out-of-fold yang selaras.",
+      ),
+      bi(
+        "A single global blend traded plastic errors for glass errors. The final rule mixed 10% DINOv2 into the plastic component and 15% EfficientNetV2-S with logistic regression into glass, then renormalized all eight probabilities.",
+        "Satu campuran global memperbaiki kesalahan pada kaca tetapi menambah kesalahan pada plastik. Aturan akhir mencampurkan 10% DINOv2 pada komponen plastik dan 15% EfficientNetV2-S dengan regresi logistik pada kaca, lalu menormalisasi ulang kedelapan probabilitas.",
+      ),
+    ],
+    publicScore: "0.9236",
+    scoreLabel: bi("Public leaderboard score", "Skor papan peringkat publik"),
+    results: bi(
+      "The two specialists changed four of the 480 test predictions. Common-set out-of-fold macro F1 rose from 0.87198 to 0.87689. The paired cluster-bootstrap interval for that difference crossed zero.",
+      "Dua spesialis mengubah empat dari 480 prediksi uji. Macro F1 out-of-fold pada sampel yang sama naik dari 0,87198 ke 0,87689. Interval bootstrap berpasangan per klaster untuk selisih tersebut mencakup nol.",
+    ),
+    lesson: bi(
+      "Looking at which classes exchanged errors helped me make a smaller and more interpretable change to the ensemble. Reusing the same folds also put a limit on how confidently I could interpret the gain.",
+      "Melihat kelas mana yang saling tertukar membantu saya membuat perubahan kecil yang mudah dijelaskan. Penggunaan fold yang sama berulang kali membatasi keyakinan saya terhadap kenaikan skor.",
+    ),
+    figures: [],
+  },
+  {
+    slug: "dateraquest-2",
+    title: bi("DateraQuest 2.0", "DateraQuest 2.0"),
+    kind: "competition",
+    category: bi("Machine learning", "Pembelajaran mesin"),
+    model: "leaf",
+    sign: bi("DateraQuest", "DateraQuest"),
+    modelAlt: bi("3D model of a leaf", "Model 3D daun"),
+    highlight: {
+      value: bi("0.7644", "0,7644"),
+      label: bi("public leaderboard Macro F1", "Macro F1 papan peringkat publik"),
+    },
+    topic: bi(
+      "Plant recognition under distribution shift",
+      "Pengenalan tanaman pada pergeseran distribusi",
+    ),
+    summary: bi(
+      "Recognizing 30 plant classes at Kebun Raya ITERA when blur, color shifts, and occlusion change the picture.",
+      "Mengenali 30 kelas tanaman Kebun Raya ITERA saat warna berubah, gambar kabur, atau objek tertutup.",
+    ),
+    dataset: bi(
+      "The organizers supplied 3,014 training images and 2,010 test images across 30 plant classes. Clean validation images made the task look easier than the public leaderboard suggested.",
+      "Panitia menyediakan 3.014 gambar latih dan 2.010 gambar uji untuk 30 kelas tanaman. Validasi pada gambar bersih memberi kesan tugas lebih mudah daripada yang terlihat di papan peringkat publik.",
+    ),
+    method: bi(
+      "I grouped near-duplicates before four-fold validation and trained ResNet50-D from random weights. A labeled holdout with color shifts, blur, compression, and occlusion served as a proxy for the test distribution. Selection and reporting used different corruption seeds.",
+      "Saya mengelompokkan gambar yang hampir identik sebelum validasi empat fold dan melatih ResNet50-D dari bobot acak. Data holdout berlabel diberi perubahan warna, blur, kompresi, dan oklusi untuk mendekati distribusi uji. Seed untuk pemilihan dan pelaporan dibedakan.",
+    ),
+    steps: [
+      bi("Group similar images", "Kelompokkan citra"),
+      bi("Corrupt holdout", "Simulasikan gangguan"),
+      bi("Evaluate candidates", "Evaluasi kandidat"),
+      bi("Blend predictions", "Gabungkan prediksi"),
+    ],
+    notes: [
+      bi(
+        "The later documented submission combined ResNet50-D model variants and student models trained with pseudo-labels. RootSIFT matching with RANSAC could correct near-duplicates only when confidence and geometric checks passed calibrated thresholds.",
+        "Submisi lanjutan menggabungkan varian ResNet50-D dan model student yang dilatih dengan pseudo-label. Pencocokan RootSIFT dengan RANSAC mengoreksi gambar yang hampir identik ketika keyakinan dan kecocokan geometris melewati ambang yang telah dikalibrasi.",
+      ),
+      bi(
+        "I also tested retrieval, test-to-test k-nearest-neighbor smoothing, and repeated self-training. Smoothing and extra self-training rounds failed the holdout criteria and were excluded from the selected pipeline.",
+        "Saya juga menguji pencarian citra serupa, penghalusan k-nearest-neighbor antargambar uji, dan self-training berulang. Penghalusan dan putaran tambahan gagal memenuhi kriteria holdout sehingga tidak masuk alur yang dipilih.",
+      ),
+    ],
+    publicScore: "0.7644",
+    scoreLabel: bi("Public leaderboard Macro F1", "Macro F1 papan peringkat publik"),
+    earlier: ["0.64568", "0.65151", "0.65360", "0.66444"],
+    results: bi(
+      "My selected submission was a four-student blend. A two-student blend reached 0.7650 on the public board. Only 30% of test images contributed to that metric, so the small difference offered little evidence for choosing between the two.",
+      "Submisi yang saya pilih adalah campuran empat student. Campuran dua student mencapai 0,7650 di papan publik. Metrik itu dihitung dari 30% gambar uji sehingga selisih kecil tersebut kurang meyakinkan sebagai dasar pemilihan.",
+    ),
+    lesson: bi(
+      "A realistic validation set changed which experiments looked promising. I learned to set thresholds before checking the public score and to inspect examples where confidence stayed high despite corruption.",
+      "Data validasi yang lebih realistis mengubah pilihan eksperimen saya. Saya belajar menetapkan ambang sebelum melihat skor publik dan memeriksa contoh ketika model tetap yakin pada citra yang rusak.",
+    ),
+    figures: [
+      {
+        src: "/experiments/datera-public-scores.webp",
+        width: 1300,
+        height: 546,
+        caption: bi(
+          "Recorded public Macro F1 over the later experiment series.",
+          "Macro F1 publik sepanjang rangkaian eksperimen lanjutan.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "infest-xii-2026",
+    title: bi("INFEST XII 2026", "INFEST XII 2026"),
+    kind: "competition",
+    category: bi("Deep learning", "Pembelajaran mendalam"),
+    model: "script",
+    sign: bi("INFEST", "INFEST"),
+    modelAlt: bi("The letter nya in Javanese, Balinese, Lontara, and Sundanese script, in 3D", "Huruf nya dalam aksara Jawa, Bali, Lontara, dan Sunda dalam bentuk 3D"),
+    topic: bi("Nusantara Script Recognition", "Pengenalan Aksara Nusantara"),
+    summary: bi(
+      "Studying seven traditional scripts and the image details that help distinguish visually similar writing.",
+      "Mempelajari tujuh aksara tradisional dan detail citra yang membedakan tulisan yang tampak serupa.",
+    ),
+    dataset: bi(
+      "The task is to recognize one of seven scripts from an image: Bali, Jawa, Jawi, Lampung, Lontara, Pegon, or Sunda. The images vary in sharpness, foreground coverage, and the amount of writing visible.",
+      "Tugasnya adalah mengenali salah satu dari tujuh aksara pada gambar: Bali, Jawa, Jawi, Lampung, Lontara, Pegon, atau Sunda. Ketajaman, luas area tulisan, dan banyaknya teks yang tampak berbeda-beda.",
+    ),
+    method: bi(
+      "The implementation uses Swin-Tiny, EfficientNet-B2, and ConvNeXt-Tiny with 384 × 384 inputs and mixed precision. Stratified five-fold splits preserve class proportions. The evaluation code collects out-of-fold probabilities, computes macro F1, and searches for ensemble weights.",
+      "Implementasinya menggunakan Swin-Tiny, EfficientNet-B2, dan ConvNeXt-Tiny dengan masukan 384 × 384 serta mixed precision. Pembagian lima fold terstratifikasi menjaga proporsi kelas. Kode evaluasi mengumpulkan probabilitas out-of-fold, menghitung macro F1, dan mencari bobot ansambel.",
+    ),
+    steps: [
+      bi("Inspect script images", "Periksa citra aksara"),
+      bi("Stratify five folds", "Bagi lima fold"),
+      bi("Compare encoders", "Bandingkan encoder"),
+      bi("Audit errors", "Periksa kesalahan"),
+    ],
+    notes: [
+      bi(
+        "I used visual augmentation checks, foreground coverage, and sharpness measurements to inspect what a resize preserves. A crop can make a stroke visible while losing the surrounding word.",
+        "Saya memeriksa hasil augmentasi, luas tulisan, dan ketajaman untuk melihat detail yang bertahan setelah resize. Sebuah crop dapat memperjelas goresan sekaligus menghilangkan kata di sekitarnya.",
+      ),
+      bi(
+        "The error-analysis code isolates Pegon and Jawi confusions and compares mistakes shared by the three models. The proposed weighted ensemble uses held-out predictions to test whether the models make complementary errors.",
+        "Kode analisis menelusuri kekeliruan antara Pegon dan Jawi serta membandingkan kesalahan yang sama pada ketiga model. Pencarian bobot ansambel memakai prediksi holdout untuk menguji apakah kesalahan antarmodel saling melengkapi.",
+      ),
+    ],
+    publicScore: null,
+    results: bi(
+      "The saved visual inspections document how scale changes the input. The available training record does not establish a completed five-fold ensemble or a final competition score.",
+      "Pemeriksaan visual yang tersimpan menunjukkan bagaimana skala mengubah masukan. Catatan pelatihan yang tersedia belum memastikan penyelesaian ansambel lima fold atau skor akhir kompetisi.",
+    ),
+    lesson: bi(
+      "Looking at the same script at several scales helped me understand why a sharper crop alone can still be ambiguous. I want to compare these visual observations with held-out errors at the class level.",
+      "Melihat aksara yang sama pada beberapa skala membantu saya memahami mengapa potongan yang tajam pun bisa ambigu. Saya ingin membandingkan pengamatan visual ini dengan kesalahan holdout per kelas.",
+    ),
+    figures: [
+      {
+        src: "/experiments/infest-crop-inspection.webp",
+        width: 1800,
+        height: 519,
+        caption: bi(
+          "A Javanese script image and an enlarged detail, from the crop inspection.",
+          "Citra aksara Jawa dan pembesaran detail dari pemeriksaan crop.",
+        ),
+      },
+      {
+        src: "/experiments/infest-tile-inspection.webp",
+        width: 1491,
+        height: 985,
+        caption: bi(
+          "Full image, resized input, and four tiles from the multi-scale inspection.",
+          "Gambar utuh, masukan setelah resize, dan empat potongan dari pemeriksaan multiskala.",
+        ),
+      },
+    ],
+  },
+];
+export const skills = [
+  {
+    area: bi("Programming & tools", "Pemrograman & alat"),
+    items: "Python, SQL, Jupyter Notebook, Kaggle",
+    project: "chili-price-forecast",
+  },
+  {
+    area: bi("Machine learning", "Pembelajaran mesin"),
+    items: "PyTorch, scikit-learn, NumPy, Pandas",
+    project: "dateraquest-2",
+  },
+  {
+    area: bi("Forecasting & statistics", "Prediksi & statistika"),
+    items: bi(
+      "statsmodels, quantile regression, backtesting, significance testing",
+      "statsmodels, regresi kuantil, backtesting, uji signifikansi",
+    ),
+    project: "chili-price-forecast",
+  },
+  {
+    area: bi("Computer vision", "Visi komputer"),
+    items: "OpenCV, Pillow, timm, Albumentations",
+    project: "infest-xii-2026",
+  },
+  {
+    area: bi("Validation & analysis", "Validasi & analisis"),
+    items: bi(
+      "Exploratory data analysis, cross-validation, feature extraction, error analysis",
+      "Eksplorasi data, validasi silang, ekstraksi fitur, analisis kesalahan",
+    ),
+    project: "gelar-rasa-2026",
+  },
+];
+export type ArchiveItem = {
+  title: Copy;
+  kind: Copy;
+  detail: Copy;
+  url?: string;
+  published: boolean;
+};
+export const archive: ArchiveItem[] = [
+  [
+    "Digital Image Processing Desktop Application",
+    "Aplikasi Desktop Pengolahan Citra",
+    "Python, Tkinter, Pillow",
+  ],
+  [
+    "Campus Digital Library System",
+    "Sistem Perpustakaan Digital Kampus",
+    "Java, Swing",
+  ],
+  [
+    "Kos D’Twins Database System",
+    "Sistem Basis Data Kos D’Twins",
+    "Oracle SQL",
+  ],
+  ["MuridGame", "MuridGame", "WordPress, SEO"],
+  ["Network Socket Programming", "Pemrograman Socket Jaringan", "Java, TCP/IP"],
+  ["Manual Perceptron", "Perceptron Manual", "Microsoft Excel"],
+].map(([en, id, tools]) => ({
+  title: bi(en, id),
+  kind: bi("Unclassified", "Belum diklasifikasikan"),
+  detail: bi(tools, tools),
+  published: false,
+}));
+export const achievementTypes = {
+  competition: bi("Competitions", "Kompetisi"),
+  certificate: bi("Certifications", "Sertifikasi"),
+  course: bi("Courses", "Kursus"),
+  academic: bi("Academic", "Akademik"),
+};
+export type Achievement = {
+  date: string;
+  title: Copy;
+  issuer: string;
+  type: keyof typeof achievementTypes;
+  url?: string;
+};
+export const achievements: Achievement[] = [];

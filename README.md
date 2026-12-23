@@ -1,0 +1,52 @@
+# Muhammad Radithia Fatir’s portfolio
+
+A statically exported Next.js App Router portfolio in English and Indonesian. It includes a chili price forecasting project, three competition case studies, real experiment figures, and a public CV.
+
+## Run locally
+
+Use Node.js 22 or 24 with npm. From the project directory, run:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. The Indonesian edition is at /id/. The language buttons keep the current article or section and save the selected language in browser storage. Visiting the homepage again restores that preference.
+
+## Update the content
+
+Edit **src/content/portfolio.ts**. Each translated string pairs English and Indonesian with `bi(en, id)`.
+
+- **Identity and contact.** Update `profile` for name, university, email, CV, and social profiles. Add a LinkedIn URL to `profile.links` when the correct profile is available.
+- **Projects.** Edit the corresponding `projects` entry for the title, description, methodology, data, experiments, limitations, figures, and lessons. The slug creates a page in both languages. Set `repo` to a verified source URL.
+- **Scores.** Use `publicScore` with `scoreLabel` for the selected public value and `earlier` for historical public observations. Competition placement and public score are separate facts.
+- **Certificates and achievements.** Append a verified record to `achievements` with an ISO date, bilingual title, issuer, type, and optional evidence URL. Valid types are `competition`, `certificate`, `course`, and `academic`. Records appear in descending date order and can be filtered by type. The section appears once it has an entry.
+- **Other projects.** Six editable entries from the brief are in `archive`. Confirm the description and project type, add a URL if one exists, and set `published: true`. Published entries appear in a simpler list beneath the featured work.
+- **Images.** Put real experiment figures in `public/experiments/` and add them to the project’s `figures` with pixel dimensions and both captions. The first figure also appears on the homepage.
+- **CV.** Replace `public/documents/muhammad-radithia-fatir-cv.pdf` with a privacy-reviewed PDF or change `profile.cv`. The current copy redacts the phone number from the submitted CV.
+- **Style.** Fonts, layout, motion, colors, and responsive rules are in `src/app/site.css`. Schibsted Grotesk is served locally. Its license is in `public/fonts/`.
+- **Sky and themes.** `src/components/sky.tsx` draws the homepage sky live from the scroll position: sunrise to sunset in the light theme, river to the moon in the dark theme. It holds still for visitors who prefer reduced motion. The theme follows the system until the visitor uses the header button, then it is remembered.
+- **Cat.** `src/components/cat.tsx` animates the cat in the hero from `cat-body.png` and `cat-head.png`; the tail and eyes are drawn live.
+- **Pixel art.** `public/art/ground-*.png` (riverbank by day, dusk, and night, and the moon), `boat.png`, and the `stage-*.png` backdrops are drawn at one art pixel per image pixel and scaled by `--px` in `site.css`. `public/fonts/handjet.woff2` is modified so its zero has no slash and cannot be misread as an 8.
+- **3D models.** The chili, bottle, leaf, and script letters are generated with three.js in `src/components/models.ts`, rendered small, then turned into sprites by a shader. Each project picks one with `model`. The matching PNG in `public/art/` shows while the model loads or when WebGL is unavailable; `sprite-*.png` are the signs in the hero.
+- **Chili project.** Weekly prices for the interactive chart are in `src/content/chili-prices.json`. Result, pattern, and forecast numbers are in `src/components/chili.tsx`.
+
+## Evidence and availability
+
+The competition case studies are based on three notebooks that are not published on this website. Images in the articles were extracted from their original outputs.
+
+Gelar Rasa’s 0.9236 is a reported public leaderboard score. DateraQuest’s selected 0.7644 is a later public Macro F1 recorded in its notebook. Earlier observations from the brief are listed separately. The INFEST notebook contains implemented training and evaluation code and visual inspections. Its introductory ResNet18 description differs from the actual model configurations. A cropped leaderboard image lacked enough context to establish a final result.
+
+## Validate and deploy
+
+```sh
+npm run lint
+npm run typecheck
+npm run build
+```
+
+The build produces `out/`, including localized routes, page-specific Open Graph metadata, robots.txt, and sitemap.xml. To inspect the built files locally, run `python3 -m http.server 3000 --directory out`. Serve directory index files so deep links and reloads resolve correctly.
+
+For Vercel, import the source directory, select Next.js, set `NEXT_PUBLIC_SITE_URL` to the production origin (without a trailing slash), and deploy. For a static host, set the same build-time variable, run `npm ci && npm run build`, and upload the contents of `out/`. Rebuild after changing the domain, content, or assets. The default origin is the private Sites deployment.
+
+The site needs no database, authentication code, analytics, or private environment variables.

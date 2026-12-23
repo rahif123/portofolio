@@ -1,0 +1,401 @@
+import {
+  Box3,
+  BufferAttribute,
+  BufferGeometry,
+  CatmullRomCurve3,
+  Color,
+  CylinderGeometry,
+  DirectionalLight,
+  DoubleSide,
+  ExtrudeGeometry,
+  Group,
+  HalfFloatType,
+  LatheGeometry,
+  Mesh,
+  MeshPhysicalMaterial,
+  NearestFilter,
+  NeutralToneMapping,
+  OrthographicCamera,
+  PerspectiveCamera,
+  PlaneGeometry,
+  PMREMGenerator,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  WebGLRenderTarget,
+  type Curve,
+  type Material,
+} from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { nyaGlyphs } from "../content/nya-glyphs";
+
+export type ModelKind = "chili" | "bottle" | "leaf" | "script";
+
+/** A tube whose radius varies along the curve, with smooth analytic normals. */
+function taper(
+  curve: Curve<Vector3>,
+  radius: (t: number, angle: number) => number,
+  rows = 160,
+  sides = 64,
+) {
+  const { normals, binormals, tangents } = curve.computeFrenetFrames(rows);
+  const position: number[] = [];
+  const normal: number[] = [];
+  const index: number[] = [];
+  const length = curve.getLength();
+  for (let i = 0; i <= rows; i++) {
+    const t = i / rows;
+    const center = curve.getPointAt(t);
+    for (let j = 0; j <= sides; j++) {
+      const a = (j / sides) * Math.PI * 2;
+      const r = radius(t, a);
+      const slope =
+        (radius(Math.min(1, t + 0.004), a) - radius(Math.max(0, t - 0.004), a)) /
+        (0.008 * length);
+      const out = normals[i]
+        .clone()
+        .multiplyScalar(Math.cos(a))
+        .addScaledVector(binormals[i], Math.sin(a));
+      const p = center.clone().addScaledVector(out, r);
+      const n = out.addScaledVector(tangents[i], -slope).normalize();
+      position.push(p.x, p.y, p.z);
+      normal.push(n.x, n.y, n.z);
+      if (i < rows && j < sides) {
+        const k = i * (sides + 1) + j;
+        index.push(k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1);
+      }
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(position), 3));
+  g.setAttribute("normal", new BufferAttribute(new Float32Array(normal), 3));
+  g.setIndex(index);
+  return g;
+}
+const path = (...p: [number, number, number][]) =>
+  new CatmullRomCurve3(p.map((v) => new Vector3(...v)));
+
+function chili() {
+  const g = new Group();
+  const skin = new MeshPhysicalMaterial({
+    color: "#c60d08",
+    roughness: 0.34,
+    clearcoat: 1,
+    clearcoatRoughness: 0.08,
+    side: DoubleSide,
+  });
+  const green = new MeshPhysicalMaterial({
+    color: "#3f7a2a",
+    roughness: 0.55,
+    clearcoat: 0.3,
+    side: DoubleSide,
+  });
+  const body = path([0, 1.35, 0], [0.05, 0.6, 0.02], [0.02, -0.4, 0.06], [-0.22, -1.3, 0.05], [-0.68, -2, -0.05]);
+  g.add(
+    new Mesh(
+      taper(body, (t, a) => {
+        const shoulder = Math.pow(Math.sin((Math.min(1, t / 0.24) * Math.PI) / 2), 0.7);
+        const tip = Math.pow(Math.max(0, 1 - t), 0.62);
+        const dents = 1 + 0.025 * Math.sin(a * 3 + t * 5) + 0.012 * Math.sin(a * 5 - t * 11);
+        return 0.52 * (0.3 + 0.7 * shoulder) * tip * (1 + 0.16 * Math.sin(t * 3)) * dents;
+      }, 220, 80),
+      skin,
+    ),
+  );
+  const cap = path([0, 1.54, 0], [0, 1.42, 0], [0.01, 1.22, 0]);
+  g.add(
+    new Mesh(
+      taper(cap, (t, a) => 0.09 + 0.31 * Math.pow(t, 0.55) * (1 + 0.1 * t * t * Math.cos(a * 5)), 40, 80),
+      green,
+    ),
+  );
+  const stem = path([0, 1.5, 0], [0.02, 1.85, 0], [0.14, 2.2, 0.04], [0.4, 2.48, 0.06]);
+  g.add(new Mesh(taper(stem, (t) => 0.085 + 0.045 * Math.pow(t, 6) + 0.05 * Math.pow(1 - t, 8), 60, 24), green));
+  const end = new Mesh(new CylinderGeometry(0.128, 0.128, 0.02, 24), green);
+  end.position.set(0.4, 2.48, 0.06);
+  end.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), stem.getTangentAt(1));
+  g.add(end);
+  g.rotation.z = -0.62;
+  return g;
+}
+
+function bottle() {
+  const g = new Group();
+  const pts: Vector2[] = [new Vector2(0, -1.86), new Vector2(0.5, -1.94), new Vector2(0.66, -1.92), new Vector2(0.75, -1.8)];
+  for (let i = 0; i <= 120; i++) {
+    const h = -1.7 + (i / 120) * 2.2;
+    const label = h > -0.75 && h < 0.05;
+    pts.push(new Vector2(label ? 0.73 : 0.76 - 0.045 * Math.pow(Math.sin((h + 1.7) * 9.5), 2), h));
+  }
+  for (let i = 1; i <= 40; i++) {
+    const t = i / 40;
+    pts.push(new Vector2(0.25 + 0.5 * Math.pow(Math.cos((t * Math.PI) / 2), 1.1), 0.5 + t * 0.95));
+  }
+  pts.push(new Vector2(0.25, 1.52), new Vector2(0.33, 1.54), new Vector2(0.33, 1.6), new Vector2(0.25, 1.62), new Vector2(0.25, 1.75));
+  const shell = new LatheGeometry(pts, 96);
+  const pet = { color: "#7fb9c9", roughness: 0.08, clearcoat: 1, transparent: true, depthWrite: false } as const;
+  const back = new Mesh(shell, new MeshPhysicalMaterial({ ...pet, opacity: 0.45, side: 1 }));
+  const front = new Mesh(shell, new MeshPhysicalMaterial({ ...pet, opacity: 0.42, side: 0 }));
+  back.renderOrder = 1;
+  front.renderOrder = 3;
+  const label = new Mesh(
+    new CylinderGeometry(0.745, 0.745, 0.78, 96, 1, true),
+    new MeshPhysicalMaterial({ color: "#17402b", roughness: 0.45, side: DoubleSide }),
+  );
+  label.position.y = -0.35;
+  const stripe = new Mesh(
+    new CylinderGeometry(0.75, 0.75, 0.13, 96, 1, true),
+    new MeshPhysicalMaterial({ color: "#f3f5f1", roughness: 0.45, side: DoubleSide }),
+  );
+  stripe.position.y = -0.35;
+  label.renderOrder = stripe.renderOrder = 2;
+  const capShape: Vector2[] = [];
+  for (const [x, z] of [[0, 2.02], [0.29, 2.02], [0.33, 1.98], [0.34, 1.64], [0, 1.64]]) capShape.push(new Vector2(x, z));
+  const red = new MeshPhysicalMaterial({ color: "#c3201b", roughness: 0.4, clearcoat: 0.4, side: DoubleSide });
+  g.add(back, front, label, stripe, new Mesh(new LatheGeometry(capShape, 64), red));
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    const rib = new Mesh(new CylinderGeometry(0.014, 0.014, 0.28, 6), red);
+    rib.position.set(Math.cos(a) * 0.338, 1.81, Math.sin(a) * 0.338);
+    g.add(rib);
+  }
+  g.rotation.z = -0.38;
+  return g;
+}
+
+function leaf() {
+  const g = new Group();
+  const L = 4.3;
+  const half = (u: number) => 1.12 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.78)), 0.85) * (1 - 0.25 * u);
+  const at = (u: number, v: number) => {
+    const w = half(u) * v;
+    const s = Math.abs(v);
+    const vein = Math.cos((u * 1.12 - s * 0.16) * Math.PI * 2 * 9);
+    return new Vector3(
+      (u - 0.5) * L,
+      0.5 * Math.sin(u * Math.PI) + 0.34 * s * s * half(u) * 1.2 - 0.05 * vein * s * (1.15 - s) - 0.35 * u * u,
+      w,
+    );
+  };
+  const R = 260, S = 90;
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const dark = new Color("#1d5c33"), light = new Color("#6fa544"), c = new Color();
+  for (let i = 0; i <= R; i++)
+    for (let j = 0; j <= S; j++) {
+      const u = i / R, v = (j / S) * 2 - 1, s = Math.abs(v);
+      const p = at(u, v);
+      pos.push(p.x, p.y, p.z);
+      const vein = Math.pow(0.5 - 0.5 * Math.cos((u * 1.12 - s * 0.16) * Math.PI * 2 * 9 + Math.PI), 14);
+      c.copy(dark).lerp(light, Math.min(1, 0.75 * vein * (1 - 0.5 * s) + 0.9 * Math.exp(-s * 26) + 0.12 * s));
+      col.push(c.r, c.g, c.b);
+      if (i < R && j < S) {
+        const k = i * (S + 1) + j;
+        idx.push(k, k + 1, k + S + 1, k + 1, k + S + 2, k + S + 1);
+      }
+    }
+  const blade = new BufferGeometry();
+  blade.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  blade.setAttribute("color", new BufferAttribute(new Float32Array(col), 3));
+  blade.setIndex(idx);
+  blade.computeVertexNormals();
+  g.add(
+    new Mesh(blade, new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.35, side: DoubleSide })),
+  );
+  const rib: [number, number, number][] = [[-L / 2 - 0.75, -0.28, 0.1], [-L / 2 - 0.35, -0.1, 0.03]];
+  for (let i = 0; i <= 14; i++) {
+    const p = at(i / 14, 0);
+    rib.push([p.x, p.y, p.z]);
+  }
+  g.add(
+    new Mesh(
+      taper(path(...rib), (t) => 0.062 * (1 - t) + 0.008, 160, 16),
+      new MeshPhysicalMaterial({ color: "#8fb85a", roughness: 0.5 }),
+    ),
+  );
+  g.rotation.set(0.95, 0, 0.42);
+  return g;
+}
+
+function script() {
+  const g = new Group();
+  const face = new MeshPhysicalMaterial({ color: "#d9962b", roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+  const side = new MeshPhysicalMaterial({ color: "#7a4a12", roughness: 0.6 });
+  const loader = new SVGLoader();
+  nyaGlyphs.forEach((d, i) => {
+    const { paths } = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
+    const geo = new ExtrudeGeometry(
+      paths.flatMap((p) => SVGLoader.createShapes(p)),
+      { depth: 190, bevelEnabled: true, bevelSize: 9, bevelThickness: 14, bevelSegments: 4, curveSegments: 14 },
+    );
+    geo.computeBoundingBox();
+    const size = geo.boundingBox!.getSize(new Vector3());
+    geo.center();
+    const m = new Mesh(geo, [face, side]);
+    m.scale.setScalar(Math.min(1.95 / size.x, 1.2 / size.y));
+    m.position.set(i % 2 ? 1.2 : -1.2, i < 2 ? 1 : -1, 0);
+    g.add(m);
+  });
+  return g;
+}
+
+const build = { chili, bottle, leaf, script };
+const view: Record<ModelKind, { yaw: number; pitch: number; swing: number; zoom: number }> = {
+  chili: { yaw: -0.35, pitch: 0.12, swing: 1.5, zoom: 7.6 },
+  bottle: { yaw: 0.3, pitch: 0.16, swing: 0.9, zoom: 8 },
+  leaf: { yaw: -0.3, pitch: 0.1, swing: 0.8, zoom: 9 },
+  script: { yaw: -0.42, pitch: 0.16, swing: 0.75, zoom: 8.3 },
+};
+
+/** Turns the small render into a sprite: few tones, hard edges, dark outline. */
+const spriteShader = {
+  vertexShader: "varying vec2 at; void main(){ at = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+  fragmentShader: `
+    uniform sampler2D image;
+    uniform vec2 size;
+    varying vec2 at;
+    float solid(vec2 o) { return step(0.3, texture2D(image, at + o / size).a); }
+    void main() {
+      vec4 c = texture2D(image, at);
+      if (c.a < 0.3) {
+        float edge = max(max(solid(vec2(1.0, 0.0)), solid(vec2(-1.0, 0.0))), max(solid(vec2(0.0, 1.0)), solid(vec2(0.0, -1.0))));
+        gl_FragColor = vec4(0.07, 0.15, 0.1, 1.0) * edge;
+        return;
+      }
+      gl_FragColor = vec4(c.rgb / c.a, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      float light = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
+      float checker = mod(floor(at.x * size.x) + floor(at.y * size.y), 2.0) - 0.5;
+      float tone = floor(light * 6.0 + 0.5 + checker * 0.3) / 6.0;
+      gl_FragColor.rgb *= max(tone, 0.12) / max(light, 0.01);
+    }`,
+};
+
+/** Draws one model. Scrolling turns it slightly; dragging turns it freely. */
+export function mount(canvas: HTMLCanvasElement, kind: ModelKind, still: boolean) {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false });
+  renderer.setPixelRatio(1);
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  const scene = new Scene();
+  const pmrem = new PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const env = pmrem.fromScene(room, 0.03);
+  room.dispose();
+  pmrem.dispose();
+  scene.environment = env.texture;
+  scene.environmentIntensity = 0.7;
+  const key = new DirectionalLight("#ffffff", 2.2);
+  key.position.set(3, 5, 6);
+  scene.add(key);
+  const turn = new Group();
+  const model = build[kind]();
+  const holder = new Group();
+  holder.add(model);
+  holder.position.copy(new Box3().setFromObject(model).getCenter(new Vector3())).negate();
+  turn.add(holder);
+  scene.add(turn);
+  const camera = new PerspectiveCamera(33, 1, 0.1, 50);
+  const v = view[kind];
+  const small = new WebGLRenderTarget(1, 1, {
+    type: HalfFloatType,
+    minFilter: NearestFilter,
+    magFilter: NearestFilter,
+  });
+  const sprite = new ShaderMaterial({
+    ...spriteShader,
+    uniforms: { image: { value: small.texture }, size: { value: new Vector2(1, 1) } },
+  });
+  const screen = new Scene();
+  screen.add(new Mesh(new PlaneGeometry(2, 2), sprite));
+  const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  let dragYaw = 0, dragPitch = 0, yaw = v.yaw, pitch = v.pitch;
+  let frame = 0, visible = true;
+  const target = () => {
+    if (still) return v.yaw + dragYaw;
+    const r = canvas.getBoundingClientRect();
+    const across = (r.top + r.height / 2) / window.innerHeight - 0.5;
+    return v.yaw + dragYaw - Math.max(-1, Math.min(1, across)) * v.swing;
+  };
+  const draw = () => {
+    frame = 0;
+    const ty = target(), tp = v.pitch + dragPitch;
+    yaw += (ty - yaw) * (still ? 1 : 0.16);
+    pitch += (tp - pitch) * (still ? 1 : 0.16);
+    turn.rotation.set(pitch, yaw, 0);
+    renderer.setRenderTarget(small);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.render(screen, flat);
+    if (Math.abs(ty - yaw) + Math.abs(tp - pitch) > 0.001) wake();
+  };
+  const wake = () => {
+    if (!frame && visible) frame = requestAnimationFrame(draw);
+  };
+  const resize = () => {
+    const { clientWidth: w, clientHeight: h } = canvas;
+    if (!w || !h) return;
+    // One art pixel covers 4 CSS pixels, or 3 on phones, like the scenery.
+    const px = window.innerWidth > 760 ? 4 : 3;
+    const across = Math.round(w / px), down = Math.round(h / px);
+    renderer.setSize(across, down, false);
+    small.setSize(across, down);
+    sprite.uniforms.size.value.set(across, down);
+    camera.aspect = w / h;
+    camera.position.z = v.zoom * Math.max(1, 1.25 / camera.aspect);
+    camera.updateProjectionMatrix();
+    wake();
+  };
+  let from: [number, number] | null = null;
+  const down = (e: PointerEvent) => {
+    from = [e.clientX, e.clientY];
+    canvas.setPointerCapture(e.pointerId);
+  };
+  const move = (e: PointerEvent) => {
+    if (!from) return;
+    dragYaw += (e.clientX - from[0]) * 0.011;
+    dragPitch = Math.max(-0.9, Math.min(0.9, dragPitch + (e.clientY - from[1]) * 0.007));
+    from = [e.clientX, e.clientY];
+    wake();
+  };
+  const up = () => {
+    from = null;
+  };
+  const seen = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    wake();
+  });
+  const sized = new ResizeObserver(resize);
+  seen.observe(canvas);
+  sized.observe(canvas);
+  canvas.addEventListener("pointerdown", down);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", up);
+  if (!still) window.addEventListener("scroll", wake, { passive: true });
+  resize();
+  yaw = target();
+  draw();
+  return () => {
+    cancelAnimationFrame(frame);
+    seen.disconnect();
+    sized.disconnect();
+    canvas.removeEventListener("pointerdown", down);
+    canvas.removeEventListener("pointermove", move);
+    canvas.removeEventListener("pointerup", up);
+    canvas.removeEventListener("pointercancel", up);
+    window.removeEventListener("scroll", wake);
+    scene.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      o.geometry.dispose();
+      ([] as Material[]).concat(o.material).forEach((m) => m.dispose());
+    });
+    env.dispose();
+    small.dispose();
+    sprite.dispose();
+    renderer.dispose();
+  };
+}

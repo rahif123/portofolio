@@ -15,6 +15,7 @@ import {
 } from "../content/portfolio";
 import { Achievements, Header, PriceChart } from "./interactive";
 import { Cat } from "./cat";
+import { Game } from "./game";
 import { Model } from "./model";
 import { Sky } from "./sky";
 import { ChiliResults, Forecast, Patterns } from "./chili";
@@ -57,7 +58,7 @@ function Frame({
   const items = [
     "home",
     "work",
-    ...(archive.some((a) => a.published) ? ["archive"] : []),
+    "archive",
     "about",
     ...(achievements.length ? ["credentials"] : []),
     "skills",
@@ -179,17 +180,16 @@ export function Homepage({ lang: l }: { lang: Lang }) {
             </article>
           ))}
         </section>
-        {shown.length > 0 && (
-          <section id="archive" className="wrap section">
-            <h2>{ui.archive[l]}</h2>
-            {shown.map((a) => (
-              <article className="skill-row" key={a.title.en}>
-                <h3>{a.url ? <a href={a.url}>{a.title[l]}</a> : a.title[l]}</h3>
-                <p>{a.detail[l]}</p>
-              </article>
-            ))}
-          </section>
-        )}
+        <section id="archive" className="wrap section">
+          <h2>{ui.archive[l]}</h2>
+          <Game lang={l} />
+          {shown.map((a) => (
+            <article className="skill-row" key={a.title.en}>
+              <h3>{a.url ? <a href={a.url}>{a.title[l]}</a> : a.title[l]}</h3>
+              <p>{a.detail[l]}</p>
+            </article>
+          ))}
+        </section>
         <section className="wrap section about" id="about">
           <h2>{ui.aboutHeading[l]}</h2>
           <div>

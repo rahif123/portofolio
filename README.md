@@ -22,6 +22,7 @@ Edit **src/content/portfolio.ts**. Each translated string pairs English and Indo
 - **Scores.** Use `publicScore` with `scoreLabel` for the selected public value and `earlier` for historical public observations. Competition placement and public score are separate facts.
 - **Certificates and achievements.** Append a verified record to `achievements` with an ISO date, bilingual title, issuer, type, and optional evidence URL. Valid types are `competition`, `certificate`, `course`, and `academic`. Records appear in descending date order and can be filtered by type. The section appears once it has an entry.
 - **Other projects.** Six editable entries from the brief are in `archive`. Confirm the description and project type, add a URL if one exists, and set `published: true`. Published entries appear in a simpler list beneath the featured work.
+- **Game.** The browser game in “Other projects” lives in `public/game/`; its text and clip list are in `game` in `portfolio.ts`. `src/components/game.tsx` draws the clips as a mosaic that sharpens into 3D, runs the hand-drawn pixel sprites, and lights each key when it was pressed in the clip (`src/content/game-cues.json`). `?darah=0` in the link starts the game without blood.
 - **Images.** Put real experiment figures in `public/experiments/` and add them to the project’s `figures` with pixel dimensions and both captions. The first figure also appears on the homepage.
 - **CV.** Replace `public/documents/muhammad-radithia-fatir-cv.pdf` with a privacy-reviewed PDF or change `profile.cv`. The current copy redacts the phone number from the submitted CV.
 - **Style.** Fonts, layout, motion, colors, and responsive rules are in `src/app/site.css`. Schibsted Grotesk is served locally. Its license is in `public/fonts/`.
@@ -48,6 +49,6 @@ npm run build
 
 The build produces `out/`, including localized routes, page-specific Open Graph metadata, robots.txt, and sitemap.xml. To inspect the built files locally, run `python3 -m http.server 3000 --directory out`. Serve directory index files so deep links and reloads resolve correctly.
 
-For Vercel, import the source directory, select Next.js, set `NEXT_PUBLIC_SITE_URL` to the production origin (without a trailing slash), and deploy. For a static host, set the same build-time variable, run `npm ci && npm run build`, and upload the contents of `out/`. Rebuild after changing the domain, content, or assets. The default origin is the private Sites deployment.
+For Vercel, import the source directory, select Next.js, set `NEXT_PUBLIC_SITE_URL` to the production origin (without a trailing slash), and deploy. For a static host, set the same build-time variable, run `npm ci && npm run build`, and upload the contents of `out/`. Rebuild after changing the domain, content, or assets. The default origin is https://radithia.netlify.app. `netlify.toml` holds the Netlify build settings.
 
 The site needs no database, authentication code, analytics, or private environment variables.

@@ -595,6 +595,170 @@ h1 {
   opacity: 1;
 }
 
+/* Game: clips on a pixel screen, sprites from the game choose the clip */
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  align-items: center;
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+.game h3 {
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+}
+.game-text p + p {
+  margin-top: 0.75rem;
+}
+.game-text > p:not(.topic, .hint) {
+  color: var(--muted);
+}
+.game-text .hint {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+}
+.game-play i {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(12% 0, 37% 0, 37% 25%, 62% 25%, 62% 37%, 87% 37%, 87% 63%, 62% 63%, 62% 75%, 37% 75%, 37% 100%, 12% 100%);
+  animation: nudge 0.9s steps(2, jump-none) infinite alternate;
+}
+@keyframes nudge {
+  to {
+    transform: translateX(4px);
+  }
+}
+.tv {
+  position: relative;
+  margin: var(--px);
+  aspect-ratio: 16 / 9;
+  background: #050d0a 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  box-shadow: 0 calc(-1 * var(--px)) var(--edge), 0 var(--px) var(--edge),
+    var(--px) 0 var(--edge), calc(-1 * var(--px)) 0 var(--edge);
+}
+.tv video,
+.tv canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tv canvas {
+  image-rendering: pixelated;
+}
+.tv button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: #14261c;
+  color: #fff;
+}
+.tv button:hover {
+  background: var(--action);
+}
+.tv button i {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  clip-path: polygon(12% 0, 37% 0, 37% 25%, 62% 25%, 62% 37%, 87% 37%, 87% 63%, 62% 63%, 62% 75%, 37% 75%, 37% 100%, 12% 100%);
+}
+.tv button i.is-on {
+  clip-path: polygon(12% 0, 37% 0, 37% 100%, 62% 100%, 62% 0, 87% 0, 87% 100%, 12% 100%);
+}
+.caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin-top: 1.1rem;
+  padding: 0 0 0 var(--px);
+  list-style: none;
+  color: var(--muted);
+}
+.caps li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.caps kbd {
+  min-width: 36px;
+  padding: 0.3rem 0.5rem 0.4rem;
+  border: 2px solid var(--edge);
+  border-bottom-width: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font: 700 1.35rem/1 var(--pixel);
+  text-align: center;
+}
+.caps .is-lit {
+  color: var(--ink);
+}
+.caps .is-lit kbd {
+  border-bottom-width: 2px;
+  background: var(--sun);
+  color: #14261c;
+  transform: translateY(4px);
+  margin-bottom: 4px;
+}
+.cast {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.cast button {
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(#3f8f3c, #3f8f3c) 0 calc(100% - 20px) / 100% calc(2 * var(--px)) no-repeat,
+    linear-gradient(#5a3a22, #5a3a22) 0 100% / 100% 20px no-repeat;
+}
+[data-theme="dark"] .cast button {
+  background: linear-gradient(#24573a, #24573a) 0 calc(100% - 20px) / 100% calc(2 * var(--px)) no-repeat,
+    linear-gradient(#2c1d14, #2c1d14) 0 100% / 100% 20px no-repeat;
+}
+.sprite {
+  --cell: 168px;
+  width: var(--cell);
+  height: var(--cell);
+  margin-bottom: -14px;
+  background: var(--sheet) 0 0 / calc(9 * var(--cell)) 100%;
+  image-rendering: pixelated;
+}
+.cast button:is(:hover, [aria-pressed="true"]) .sprite {
+  animation: run 0.72s steps(8) infinite;
+}
+@keyframes run {
+  from {
+    background-position-x: calc(-1 * var(--cell));
+  }
+  to {
+    background-position-x: calc(-9 * var(--cell));
+  }
+}
+.cast span {
+  position: relative;
+  padding: 0.2rem 0.7rem 0.3rem;
+  border: var(--px) solid #3a2418;
+  background: #f0c878;
+  color: #3a2418;
+  font: 700 1.35rem/1 var(--pixel);
+  white-space: nowrap;
+}
+.cast button:hover span {
+  background: var(--sun);
+}
+.cast button[aria-pressed="true"] span {
+  background: var(--action);
+  color: #fff;
+}
+
 /* About, skills */
 .about {
   display: grid;
@@ -977,6 +1141,19 @@ td.key {
   .theme-toggle {
     margin: 0;
   }
+  .cast {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 1rem;
+  }
+  .sprite {
+    --cell: 112px;
+  }
+  .cast span {
+    padding: 0.15rem 0.4rem 0.2rem;
+    border-width: 2px;
+    font-size: 1.15rem;
+  }
+  .game,
   .hero-top,
   .article-head,
   .project,

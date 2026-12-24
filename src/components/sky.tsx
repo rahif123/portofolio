@@ -223,7 +223,7 @@ export function Sky() {
       if (p !== tp || dark !== td) wake();
     };
     const wake = () => {
-      if (!frame) frame = requestAnimationFrame(tick);
+      if (!frame && W && H) frame = requestAnimationFrame(tick);
     };
     const resize = () => {
       px = innerWidth > 760 ? 4 : 3;

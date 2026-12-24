@@ -7,7 +7,9 @@ export default function Layout({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}",
+              "try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}" +
+              // Netlify adds a comment and line break to <head>, which breaks hydration and resets the theme.
+              "for(const n of[...document.head.childNodes])if(n.nodeType===3||n.nodeType===8&&/Netlify/.test(n.data))n.remove()",
           }}
         />
         <link

@@ -13,6 +13,7 @@ import {
   type Lang,
   type Copy,
 } from "../content/portfolio";
+import { NavIcon } from "./nav-icon";
 type NavItem = { id: string; label: string };
 export function Header({
   lang,
@@ -98,9 +99,13 @@ export function Header({
               key={i.id}
               href={base + "#" + i.id}
               aria-current={active === i.id ? "location" : undefined}
+              title={i.label}
               onClick={() => setOpen(false)}
             >
-              {i.label}
+              <span className="tile">
+                <NavIcon name={i.id} />
+                <span className="tile-label">{i.label}</span>
+              </span>
             </a>
           ))}
         </nav>

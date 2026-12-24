@@ -62,7 +62,9 @@ export function Game({ lang: l }: { lang: Lang }) {
         c.height = Math.round((n * 9) / 16);
         g.drawImage(v, 0, 0, c.width, c.height);
       }
-      const now = list.findLast(([s, k]) => t >= s && t < s + (k === "R" ? 1.5 : 0.4));
+      const now = list.findLast(
+        ([s, k]) => t >= s && t < s + (k === "R" ? 1.5 : 0.4),
+      );
       const next = now?.[1] ?? "";
       if (next !== key) setLit((key = next));
     };
@@ -70,84 +72,114 @@ export function Game({ lang: l }: { lang: Lang }) {
     return () => cancelAnimationFrame(frame);
   }, [clip.id]);
   return (
-    <article className="game">
-      <div className="game-text">
-        <h3>{game.title}</h3>
-        <p className="topic">{game.topic[l]}</p>
-        <p>{game.summary[l]}</p>
-        <p>{game.made[l]}</p>
-        <div className="actions">
-          <a className="btn primary game-play" href={game.url}>
-            <i aria-hidden="true" />
-            {game.play[l]}
-          </a>
+    <>
+      <i className="petals" aria-hidden="true" />
+      <article className="wrap game">
+        <div className="game-text">
+          <h2 id="game-title" tabIndex={-1}>
+            {game.title}
+          </h2>
+          <p className="topic">{game.topic[l]}</p>
+          <p>{game.summary[l]}</p>
+          <p>{game.made[l]}</p>
+          <div className="actions">
+            <a className="btn primary game-play" href={game.url}>
+              <i aria-hidden="true" />
+              {game.play[l]}
+            </a>
+          </div>
+          <p className="hint">{game.note[l]}</p>
         </div>
-        <p className="hint">{game.note[l]}</p>
-      </div>
-      <div className="game-side">
-        <div
-          className="tv"
-          ref={screen}
-          style={{ backgroundImage: "url(/game/klip/" + clip.id + ".png)" }}
-        >
-          <video
-            key={clip.id}
-            ref={video}
-            src={"/game/klip/" + clip.id + ".mp4"}
-            width={960}
-            height={540}
-            muted
-            loop
-            playsInline
-            preload="none"
-            aria-label={clip.alt[l]}
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-          />
-          <canvas ref={mosaic} hidden aria-hidden="true" />
-          <button
-            type="button"
-            aria-label={playing ? game.pause[l] : game.resume[l]}
-            onClick={() => {
-              paused.current = playing;
-              if (playing) video.current?.pause();
-              else start();
-            }}
+        <div className="game-side">
+          <div
+            className="tv"
+            ref={screen}
+            style={{ backgroundImage: "url(/game/klip/" + clip.id + ".png)" }}
           >
-            <i className={playing ? "is-on" : ""} aria-hidden="true" />
-          </button>
-        </div>
-        <ul className="caps">
-          {clip.keys.map(([k, name]) => (
-            <li key={k} className={lit === k ? "is-lit" : ""}>
-              <kbd>{k === "Space" ? game.space[l] : k}</kbd>
-              {name[l]}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="cast" role="group" aria-label={game.choose[l]}>
-        {game.clips.map((c, i) => (
-          <button
-            type="button"
-            key={c.id}
-            aria-pressed={i === at}
-            onClick={() => {
-              if (i === at) return;
-              paused.current = false;
-              setLit("");
-              setAt(i);
-            }}
-          >
-            <i
-              className="sprite"
-              style={{ "--sheet": "url(/game/klip/sprite-" + c.sprite + ".png)" } as CSSProperties}
-              aria-hidden="true"
+            <video
+              key={clip.id}
+              ref={video}
+              src={"/game/klip/" + clip.id + ".mp4"}
+              width={960}
+              height={540}
+              muted
+              loop
+              playsInline
+              preload="none"
+              aria-label={clip.alt[l]}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
             />
-            <span>{c.name[l]}</span>
-          </button>
+            <canvas ref={mosaic} hidden aria-hidden="true" />
+            <button
+              type="button"
+              aria-label={playing ? game.pause[l] : game.resume[l]}
+              onClick={() => {
+                paused.current = playing;
+                if (playing) video.current?.pause();
+                else start();
+              }}
+            >
+              <i className={playing ? "is-on" : ""} aria-hidden="true" />
+            </button>
+          </div>
+          <ul className="caps">
+            {clip.keys.map(([k, name]) => (
+              <li key={k} className={lit === k ? "is-lit" : ""}>
+                <kbd>{k === "Space" ? game.space[l] : k}</kbd>
+                {name[l]}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+      <div className="ledge">
+        <div className="wrap cast" role="group" aria-label={game.choose[l]}>
+          {game.clips.map((c, i) => (
+            <button
+              type="button"
+              key={c.id}
+              aria-pressed={i === at}
+              onClick={() => {
+                if (i === at) return;
+                paused.current = false;
+                setLit("");
+                setAt(i);
+              }}
+            >
+              <i
+                className="sprite"
+                style={
+                  {
+                    "--sheet": "url(/game/klip/sprite-" + c.sprite + ".png)",
+                  } as CSSProperties
+                }
+                aria-hidden="true"
+              />
+              <span>{c.name[l]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="road" aria-hidden="true">
+        {[
+          "kroco",
+          "kroco",
+          "kroco",
+          clip.sprite === "kroco" ? "ren" : clip.sprite,
+        ].map((s, i) => (
+          <i
+            key={i}
+            className="sprite runner"
+            style={
+              {
+                "--sheet": "url(/game/klip/sprite-" + s + ".png)",
+                "--i": i,
+              } as CSSProperties
+            }
+          />
         ))}
       </div>
-    </article>
+    </>
   );
 }

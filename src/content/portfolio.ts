@@ -64,6 +64,7 @@ export const ui = {
   menu: bi("Menu", "Menu"),
   skip: bi("Skip to content", "Langsung ke konten"),
   tools: bi("Skills", "Keahlian"),
+  game: bi("Game", "Game"),
   archive: bi("Other projects", "Proyek lainnya"),
   credentials: bi("Achievements and certifications", "Pencapaian dan sertifikasi"),
 };
@@ -429,6 +430,16 @@ export const game = {
   pause: bi("Pause the clip", "Jeda cuplikan"),
   resume: bi("Play the clip", "Putar cuplikan"),
   space: bi("Space", "Spasi"),
+  letter: {
+    title: bi("A letter for you", "Ada surat untukmu"),
+    body: bi("It carries the seal of a distant castle. Curious what’s inside?", "Segelnya dari sebuah kastil yang jauh. Tertarik membukanya?"),
+    open: bi("Open the letter", "Buka suratnya"),
+    later: bi("Maybe later", "Nanti saja"),
+    inside: bi("An army is at the gate, and one warrior is not enough without you.", "Satu pasukan sudah di depan gerbang, dan satu pendekar butuh bantuanmu."),
+    clip: bi("Trailer with fights, ultimate skills, and the dragon boss.", "Cuplikan pertarungan, jurus pamungkas, dan bos naga."),
+    go: bi("See the project", "Lihat proyeknya"),
+    close: bi("Close", "Tutup"),
+  },
   clips: [
     {
       id: "ren",

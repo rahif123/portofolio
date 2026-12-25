@@ -1,12 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { game, type Lang } from "../content/portfolio";
+import Picture from "next/image";
+import { LEAF, samples } from "../content/leaf";
+import { game, home, type Lang } from "../content/portfolio";
+import { Aura } from "./aura";
 type Step = "" | "fly" | "ask" | "open" | "show";
 const KEY = "portfolio-letter";
 const ART = "/game/latar/";
 const PARTS = [
   "letter-back",
   "letter-flap-open",
+  "letter-sheet second",
   "letter-sheet",
   "letter-front",
   "letter-flap",
@@ -178,7 +182,7 @@ function Sparks({
   return <canvas ref={canvas} className="mail-sparks" aria-hidden="true" />;
 }
 
-/** A sealed letter flips into view once per visit. Opening it plays the trailer and leads to the game. */
+/** A sealed letter flips into view once per visit. It holds two letters: the game in front, the leaf check tucked behind it. */
 export function Letter({ lang: l }: { lang: Lang }) {
   const [step, setStep] = useState<Step>("");
   const [kept, setKept] = useState(false);
@@ -186,17 +190,23 @@ export function Letter({ lang: l }: { lang: Lang }) {
   const envelope = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const leaving = useRef(false);
+  const deck = useRef<HTMLDivElement>(null);
+  /** Which letter lies in front, and whether the two have traded places yet. */
+  const [front, setFront] = useState(0);
+  const [traded, setTraded] = useState(false);
   const copy = game.letter;
   const arrive = async () => {
     // Decoding first keeps the opening frames free of pop-in.
     await Promise.allSettled(
       [...PARTS, "letter-address"].map((p) => {
         const img = new Image();
-        img.src = ART + p + ".png";
+        img.src = ART + p.split(" ")[0] + ".png";
         return img.decode();
       }),
     );
     leaving.current = false;
+    setFront(0);
+    setTraded(false);
     setKept(false);
     setStep(calm() ? "ask" : "fly");
   };
@@ -228,6 +238,19 @@ export function Letter({ lang: l }: { lang: Lang }) {
     remember("opened");
     setStep(calm() ? "show" : "open");
   };
+  const trade = () => {
+    const next = 1 - front;
+    setFront(next);
+    setTraded(true);
+    if (next) video.current?.pause();
+    else if (!calm()) video.current?.play().catch(() => {});
+  };
+  useEffect(() => {
+    if (traded)
+      deck.current
+        ?.querySelector<HTMLElement>(".is-front .trade")
+        ?.focus({ preventScroll: true });
+  }, [front, traded]);
   const shut = async () => {
     const el = box.current;
     if (!el || leaving.current) return;
@@ -296,44 +319,82 @@ export function Letter({ lang: l }: { lang: Lang }) {
         >
           {/* Mounted while the letter still waits, so starting the video never stalls the opening. */}
           {step !== "fly" && (
-            <div
-              className="mail-sheet"
-              onAnimationEnd={(e) => {
-                if (e.target === e.currentTarget)
-                  video.current?.play().catch(() => {});
-              }}
-            >
-              <h2 id={step === "show" ? "mail-title" : undefined}>
-                {game.title}
-              </h2>
-              <p>{copy.inside[l]}</p>
-              <video
-                ref={video}
-                preload="metadata"
-                src="/game/klip/trailer.mp4"
-                poster="/game/klip/trailer.png"
-                width={960}
-                height={540}
-                controls={calm()}
-                muted
-                loop
-                playsInline
-                aria-label={copy.clip[l]}
-              />
+            <div ref={deck} className={"deck" + (traded ? " is-traded" : "")}>
+              {(["skills", "leaves"] as const).map((kind, i) => (
+                <article
+                  key={kind}
+                  className={
+                    "note framed is-" + kind + (i === front ? " is-front" : " is-behind")
+                  }
+                  onClick={i === front ? undefined : trade}
+                  onAnimationEnd={(e) => {
+                    if (e.animationName === "unfold" && !i)
+                      video.current?.play().catch(() => {});
+                  }}
+                >
+                  <Aura kind={kind} />
+                  <div inert={i !== front}>
+                    <h2 id={step === "show" && i === front ? "mail-title" : undefined}>
+                      {i ? copy.leaf[l] : game.title}
+                    </h2>
+                    {i ? (
+                      <div className="slides" aria-hidden="true">
+                        {samples.map((s, n) => (
+                          <figure key={s.file} style={{ animationDelay: n * 2.2 - 11 + "s" }}>
+                            <Picture
+                              src={"/daun/contoh/" + s.file + ".jpg"}
+                              width={320}
+                              height={320}
+                              alt=""
+                            />
+                            <figcaption className={s.file === "sehat" ? "is-well" : ""}>
+                              {s.name[l]}
+                            </figcaption>
+                          </figure>
+                        ))}
+                      </div>
+                    ) : (
+                      <video
+                        ref={video}
+                        preload="metadata"
+                        src="/game/klip/trailer.mp4"
+                        poster="/game/klip/trailer.png"
+                        width={960}
+                        height={540}
+                        controls={calm()}
+                        muted
+                        loop
+                        playsInline
+                        aria-label={copy.clip[l]}
+                      />
+                    )}
+                    <p>{(i ? copy.leafInside : copy.inside)[l]}</p>
+                    {step === "show" && (
+                      <div className="actions">
+                        {i ? (
+                          <a
+                            className="btn primary"
+                            href={home(l) + "projects/" + LEAF + "/#try"}
+                          >
+                            {copy.leafGo[l]}
+                          </a>
+                        ) : (
+                          <button type="button" className="btn primary" onClick={go} autoFocus>
+                            {copy.go[l]}
+                          </button>
+                        )}
+                        <button type="button" className="btn trade" onClick={trade}>
+                          {(i ? copy.previous : copy.next)[l]}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
               {step === "show" && (
-                <div className="actions">
-                  <button
-                    type="button"
-                    className="btn primary"
-                    onClick={go}
-                    autoFocus
-                  >
-                    {copy.go[l]}
-                  </button>
-                  <button type="button" className="btn" onClick={shut}>
-                    {copy.close[l]}
-                  </button>
-                </div>
+                <button type="button" className="btn deck-close" onClick={shut}>
+                  {copy.close[l]}
+                </button>
               )}
             </div>
           )}
@@ -350,7 +411,7 @@ export function Letter({ lang: l }: { lang: Lang }) {
                       <i
                         key={p}
                         className={p}
-                        style={{ backgroundImage: "url(" + ART + p + ".png)" }}
+                        style={{ backgroundImage: "url(" + ART + p.split(" ")[0] + ".png)" }}
                       />
                     ))}
                   </div>

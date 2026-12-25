@@ -32,7 +32,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { nyaGlyphs } from "../content/nya-glyphs";
 
-export type ModelKind = "chili" | "bottle" | "leaf" | "script";
+export type ModelKind = "chili" | "bottle" | "leaf" | "script" | "sick";
 
 /** A tube whose radius varies along the curve, with smooth analytic normals. */
 function taper(
@@ -166,7 +166,10 @@ function bottle() {
   return g;
 }
 
-function leaf() {
+const YELLOW = new Color("#d9b62e"), BROWN = new Color("#5a2a12"), PALE = new Color("#b98a5a");
+/** Where the sick leaf is spotted: along, across, size. */
+const SPOTS = [[0.3, 0.42, 0.24], [0.45, -0.5, 0.3], [0.58, 0.38, 0.27], [0.72, -0.3, 0.2], [0.2, -0.35, 0.16], [0.42, 0.72, 0.15], [0.8, 0.25, 0.15], [0.62, -0.75, 0.17]];
+function leaf(sick = false) {
   const g = new Group();
   const L = 4.3;
   const half = (u: number) => 1.12 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.78)), 0.85) * (1 - 0.25 * u);
@@ -190,6 +193,13 @@ function leaf() {
       pos.push(p.x, p.y, p.z);
       const vein = Math.pow(0.5 - 0.5 * Math.cos((u * 1.12 - s * 0.16) * Math.PI * 2 * 9 + Math.PI), 14);
       c.copy(dark).lerp(light, Math.min(1, 0.75 * vein * (1 - 0.5 * s) + 0.9 * Math.exp(-s * 26) + 0.12 * s));
+      if (sick) {
+        c.lerp(YELLOW, 0.35 * Math.max(0, Math.sin(u * 7 + v * 2.5)) * (1 - vein));
+        for (const [a, b, r] of SPOTS) {
+          const d = Math.hypot((u - a) * L, (v - b) * half(u)) / r;
+          if (d < 1.35) c.copy(d < 0.45 ? PALE : d < 1 ? BROWN : YELLOW);
+        }
+      }
       col.push(c.r, c.g, c.b);
       if (i < R && j < S) {
         const k = i * (S + 1) + j;
@@ -215,7 +225,9 @@ function leaf() {
       new MeshPhysicalMaterial({ color: "#8fb85a", roughness: 0.5 }),
     ),
   );
-  g.rotation.set(0.95, 0, 0.42);
+  // The sick leaf turns its face to the viewer, so the spots stay readable.
+  if (sick) g.rotation.set(1.25, 0, 0.8, "ZYX");
+  else g.rotation.set(0.95, 0, 0.42);
   return g;
 }
 
@@ -241,11 +253,12 @@ function script() {
   return g;
 }
 
-const build = { chili, bottle, leaf, script };
+const build = { chili, bottle, leaf: () => leaf(), script, sick: () => leaf(true) };
 const view: Record<ModelKind, { yaw: number; pitch: number; swing: number; zoom: number }> = {
   chili: { yaw: -0.35, pitch: 0.12, swing: 1.5, zoom: 7.6 },
   bottle: { yaw: 0.3, pitch: 0.16, swing: 0.9, zoom: 8 },
   leaf: { yaw: -0.3, pitch: 0.1, swing: 0.8, zoom: 9 },
+  sick: { yaw: -0.15, pitch: 0.05, swing: 0.9, zoom: 7.8 },
   script: { yaw: -0.42, pitch: 0.16, swing: 0.75, zoom: 8.3 },
 };
 

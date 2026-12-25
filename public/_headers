@@ -1,0 +1,9 @@
+# Lets the leaf check use several processor cores. Netlify reads this file from the published folder.
+/projects/chili-leaf-check/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/id/projects/chili-leaf-check/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/daun/*
+  Cross-Origin-Embedder-Policy: require-corp

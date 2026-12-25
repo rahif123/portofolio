@@ -14,8 +14,10 @@ import {
   type Project,
 } from "../content/portfolio";
 import { Achievements, Header, PriceChart } from "./interactive";
+import { LEAF } from "../content/leaf";
 import { Cat } from "./cat";
 import { Game } from "./game";
+import { LeafDemo, LeafResults, LeafSources } from "./leaf";
 import { Letter } from "./letter";
 import { Model } from "./model";
 import { Sky } from "./sky";
@@ -151,8 +153,8 @@ export function Homepage({ lang: l }: { lang: Lang }) {
           <PriceChart lang={l} />
           <p className="price-note">
             {l === "en"
-              ? "This is the series behind my latest project. The model’s average error 20 market days ahead is 11.4% lower than guessing the price will not move."
-              : "Inilah data di balik proyek terbaru saya. Untuk 20 hari pasar ke depan, rata-rata kesalahan modelnya 11,4% lebih rendah daripada menebak harga tidak bergerak."}{" "}
+              ? "This is the series behind my price forecast. The model’s average error 20 market days ahead is 11.4% lower than guessing the price will not move."
+              : "Inilah data di balik proyek prediksi harga saya. Untuk 20 hari pasar ke depan, rata-rata kesalahan modelnya 11,4% lebih rendah daripada menebak harga tidak bergerak."}{" "}
             <a href={href(l, CHILI)}>
               {l === "en" ? "See how it works" : "Lihat cara kerjanya"}
             </a>
@@ -250,6 +252,7 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
   if (index < 0) notFound();
   const p = projects[index];
   const chili = p.slug === CHILI;
+  const isLeaf = p.slug === LEAF;
   const near = [
     [projects[(index + projects.length - 1) % projects.length], ui.previous[l]],
     [projects[(index + 1) % projects.length], ui.next[l]],
@@ -268,6 +271,7 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
           </div>
           <Model kind={p.model} alt={p.modelAlt[l]} />
         </header>
+        {isLeaf && <LeafDemo lang={l} />}
         {chili && <PriceChart lang={l} />}
         <div className="article-grid">
           <aside>
@@ -297,6 +301,7 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
             <section id="data">
               <h2>{ui.data[l]}</h2>
               <p>{p.dataset[l]}</p>
+              {isLeaf && <LeafSources lang={l} />}
             </section>
             <section id="method">
               <h2>{ui.method[l]}</h2>
@@ -335,6 +340,7 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
                 </div>
               )}
               {chili && <ChiliResults lang={l} />}
+              {isLeaf && <LeafResults lang={l} />}
               <p>{p.results[l]}</p>
               {chili && <Forecast lang={l} />}
               {p.earlier && (

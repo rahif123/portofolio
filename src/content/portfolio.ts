@@ -80,7 +80,7 @@ export type Project = {
   kind: "personal" | "competition";
   category: Copy;
   topic: Copy;
-  model: "chili" | "bottle" | "leaf" | "script";
+  model: "chili" | "bottle" | "leaf" | "script" | "sick";
   modelAlt: Copy;
   sign: Copy;
   highlight?: { value: Copy; label: Copy };
@@ -98,6 +98,58 @@ export type Project = {
   repo?: string;
 };
 export const projects: Project[] = [
+  {
+    slug: "chili-leaf-check",
+    title: bi("Checking chili leaves for disease", "Mengecek penyakit daun cabai"),
+    kind: "personal",
+    category: bi("Computer vision", "Visi komputer"),
+    model: "sick",
+    sign: bi("Leaf check", "Cek daun"),
+    modelAlt: bi("3D model of a chili leaf with brown spots", "Model 3D daun cabai dengan bercak cokelat"),
+    highlight: {
+      value: bi("85%", "85%"),
+      label: bi("correct when it answers, on unfamiliar photo sources", "benar saat menjawab, pada sumber foto yang asing"),
+    },
+    topic: bi("Four symptoms from one photo, right in the browser", "Empat gejala dari satu foto, langsung di browser"),
+    summary: bi(
+      "My first model scored 99.9%, partly by looking at the background. I rebuilt the data and the test, and the new model says when it isn’t sure. Try it with your own photo.",
+      "Model pertama saya mencapai 99,9%, sebagian karena menebak dari latar foto. Saya menyusun ulang data dan cara mengujinya, dan model barunya mengaku saat tidak yakin. Coba dengan fotomu sendiri.",
+    ),
+    dataset: bi(
+      "I collected 22,961 photos from 12 public datasets, from Kupang and Ponorogo to India. Many were copies of each other, sometimes across datasets. DINOv2 proposed pairs that looked alike, and SIFT matching with RANSAC checked whether they really were the same photo. I kept 10,685.",
+      "Saya mengumpulkan 22.961 foto dari 12 dataset publik, dari Kupang dan Ponorogo sampai India. Banyak yang ternyata salinan satu sama lain, bahkan antardataset. DINOv2 mengusulkan pasangan yang mirip, lalu pencocokan SIFT dengan RANSAC memeriksa apakah fotonya memang sama. Tersisa 10.685 foto.",
+    ),
+    method: bi(
+      "The model is a small DINOv2 with four separate outputs: spots, curling, yellowing, and a white coating. One leaf can show several symptoms, and a leaf with none counts as clear. To test it, I left out one photo source at a time, trained on the others, and measured the model on the source it had never seen.",
+      "Modelnya DINOv2 kecil dengan empat keluaran terpisah: bercak, keriting, menguning, dan lapisan putih. Satu daun bisa punya beberapa gejala, dan daun tanpa gejala dianggap bersih. Untuk mengujinya, saya menyisihkan satu sumber foto secara bergantian, melatih model dengan sumber lainnya, lalu mengukurnya pada sumber yang belum pernah dilihat.",
+    ),
+    steps: [
+      bi("Look for shortcuts in the data", "Cari jalan pintas di data"),
+      bi("Remove repeated photos", "Buang foto kembar"),
+      bi("Test on unseen sources", "Uji pada sumber asing"),
+      bi("Shrink the model for the browser", "Kecilkan model untuk browser"),
+    ],
+    notes: [
+      bi(
+        "The 99.9% came from one dataset split at random. When I erased the leaves and left only the background, a model still got 92.6% right, because each class had been photographed in its own setting. On garden photos from another source, accuracy fell to between 45% and 56%.",
+        "Angka 99,9% itu berasal dari satu dataset yang dibagi acak. Saat daunnya saya hapus dan hanya latarnya yang tersisa, model masih benar 92,6%, karena tiap kelas difoto di tempat yang berbeda. Pada foto kebun dari sumber lain, akurasinya jatuh ke 45% sampai 56%.",
+      ),
+      bi(
+        "Scoring each symptom on its own helped more than adding a second model. Averaged over six unseen sources, sick leaves mistaken for healthy fell from 24% to 7% compared with my earlier model. Combining two models was no more accurate, so I kept one.",
+        "Menilai tiap gejala secara terpisah lebih membantu daripada menambah model kedua. Rata-rata pada enam sumber asing, daun sakit yang dikira sehat turun dari 24% ke 7% dibandingkan model saya sebelumnya. Gabungan dua model tidak lebih akurat, jadi saya memakai satu saja.",
+      ),
+    ],
+    publicScore: null,
+    results: bi(
+      "The model answers only when it is at least 85% confident, which covers about 75% of the photos. On average, 85% of those answers are right. It has clear weak spots: in the Kupang photos, 45% of healthy leaves were flagged as sick, whole plants confuse it, and it can be confidently wrong about pests or diseases outside the four symptoms. Anthracnose counts as spots because I had too few photos to separate it.",
+      "Model hanya menjawab saat keyakinannya minimal 85%, yaitu pada sekitar 75% foto. Rata-rata 85% jawabannya benar. Kelemahannya jelas: di foto Kupang, 45% daun sehat dikira bergejala, foto tanaman utuh membingungkannya, dan hama atau penyakit di luar empat gejala ini bisa ditebak keliru dengan yakin. Antraknosa masuk kelompok bercak karena fotonya belum cukup untuk dibedakan.",
+    ),
+    lesson: bi(
+      "A score is only as good as its test. Asking where the photos came from taught me more than trying another architecture.",
+      "Skor hanya sebaik cara mengujinya. Bertanya dari mana foto berasal mengajari saya lebih banyak daripada mencoba arsitektur lain.",
+    ),
+    figures: [],
+  },
   {
     slug: "chili-price-forecast",
     title: bi("Forecasting chili prices in Riau", "Memprediksi harga cabai di Riau"),
@@ -431,13 +483,18 @@ export const game = {
   resume: bi("Play the clip", "Putar cuplikan"),
   space: bi("Space", "Spasi"),
   letter: {
-    title: bi("A letter for you", "Ada surat untukmu"),
-    body: bi("It carries the seal of a distant castle. Curious what’s inside?", "Segelnya dari sebuah kastil yang jauh. Tertarik membukanya?"),
-    open: bi("Open the letter", "Buka suratnya"),
-    later: bi("Maybe later", "Nanti saja"),
+    title: bi("One envelope, two calls for help", "Satu amplop, dua panggilan"),
+    body: bi("One was written on a battlefield, the other in a chili garden. Will you take it?", "Satu ditulis di medan perang, satu lagi di kebun cabai. Mau kamu terima?"),
+    open: bi("Take the letter", "Terima suratnya"),
+    later: bi("Keep it for later", "Simpan dulu"),
+    next: bi("Next letter", "Surat berikutnya"),
+    previous: bi("Previous letter", "Surat sebelumnya"),
     inside: bi("An army is at the gate, and one warrior is not enough without you.", "Satu pasukan sudah di depan gerbang, dan satu pendekar butuh bantuanmu."),
     clip: bi("Trailer with fights, ultimate skills, and the dragon boss.", "Cuplikan pertarungan, jurus pamungkas, dan bos naga."),
-    go: bi("See the project", "Lihat proyeknya"),
+    go: bi("See the game", "Lihat gamenya"),
+    leaf: bi("Chili leaf check", "Cek daun cabai"),
+    leafInside: bi("Leaves are falling in the garden, some healthy and some sick. Can you tell which is which?", "Daun-daun di kebun berguguran, ada yang sehat dan ada yang sakit. Bisa membedakannya?"),
+    leafGo: bi("Check a leaf", "Cek daunnya"),
     close: bi("Close", "Tutup"),
   },
   clips: [

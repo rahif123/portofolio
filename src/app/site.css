@@ -424,7 +424,7 @@ img {
 .signs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-top: calc(46 * var(--px));
   padding-bottom: calc(3 * var(--px));
 }
@@ -693,7 +693,8 @@ h1 {
   background-color: #56699a;
   background-blend-mode: multiply;
 }
-.stage-chili {
+.stage-chili,
+.stage-sick {
   background-image: url("/art/stage-chili.png");
 }
 .stage-bottle {
@@ -735,6 +736,30 @@ h1 {
 }
 .model.is-live canvas {
   opacity: 1;
+}
+
+/* A wide border with a living pixel scene in it, used by the letters */
+.framed {
+  --band: 30px;
+  position: relative;
+  padding: var(--band);
+}
+.is-skills {
+  background: #1a1530;
+}
+.is-leaves {
+  background: #143524;
+}
+.aura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.framed > :not(.aura) {
+  position: relative;
 }
 
 /* Game: clips on a pixel screen, sprites from the game choose the clip */
@@ -1047,7 +1072,7 @@ h1 {
 }
 .mail::backdrop {
   background: repeating-conic-gradient(#0d0a18 0 25%, #0d0a18d0 0 50%) 0 0 / 8px 8px;
-  opacity: 0.86;
+  opacity: 0.93;
   animation: dusk 0.7s ease-out both;
 }
 @keyframes dusk {
@@ -1212,6 +1237,12 @@ h1 {
 .is-open .letter-sheet {
   animation: rise 0.8s 1s cubic-bezier(0.25, 0.8, 0.3, 1) both;
 }
+/* The second letter follows the first and leans to the side */
+.is-open .letter-sheet.second {
+  rotate: 5deg;
+  translate: calc(5 * var(--px)) 0;
+  animation-delay: 1.18s;
+}
 @keyframes rise {
   0% {
     opacity: 1;
@@ -1267,13 +1298,116 @@ h1 {
 .mail :focus-visible {
   outline-color: #ffd257;
 }
-.mail-sheet {
-  margin: calc(2 * var(--px));
-  padding: clamp(1rem, 4vw, 1.75rem);
+/* Two letters share one spot; the second one peeks out from behind */
+.deck {
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+  margin: 0.5rem 1.25rem 0 0.25rem;
+}
+.mail:not(.is-show) .deck {
+  position: absolute;
+  inset: 1rem 1rem auto;
+  visibility: hidden;
+}
+.note {
+  --rest: translate(0, 0) rotate(0deg);
+  --tuck: translate(20px, 18px) rotate(3.2deg);
+  grid-area: 1 / 1;
+  display: grid;
+  width: 100%;
+  box-shadow: 0 0 0 var(--px) #14101a;
+}
+.note.is-front {
+  z-index: 2;
+  transform: var(--rest);
+}
+.note.is-behind {
+  z-index: 1;
+  transform: var(--tuck);
+  cursor: pointer;
+}
+.is-show .note.is-front {
+  animation: unfold 0.75s cubic-bezier(0.25, 1.35, 0.45, 1) both;
+}
+.is-show .note.is-behind {
+  animation: peek 0.55s 0.6s cubic-bezier(0.25, 1.3, 0.45, 1) both;
+}
+@keyframes peek {
+  from {
+    transform: var(--rest) scale(0.94);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+/* Trading places: one letter is drawn out to the left and slipped behind, the other comes round from the right */
+.is-show .is-traded .note.is-front {
+  animation: to-front 0.8s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+.is-show .is-traded .note.is-behind {
+  animation: to-back 0.8s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+@keyframes to-front {
+  0% {
+    z-index: 1;
+    transform: var(--tuck);
+  }
+  49% {
+    z-index: 1;
+  }
+  50% {
+    z-index: 2;
+    transform: translate(46%, -10px) rotate(8deg) scale(0.97);
+  }
+  100% {
+    z-index: 2;
+    transform: var(--rest);
+  }
+}
+@keyframes to-back {
+  0% {
+    z-index: 2;
+    transform: var(--rest);
+  }
+  49% {
+    z-index: 2;
+  }
+  50% {
+    z-index: 1;
+    transform: translate(-46%, 14px) rotate(-9deg) scale(0.95);
+  }
+  100% {
+    z-index: 1;
+    transform: var(--tuck);
+  }
+}
+.note > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(0.8rem, 2.5vw, 1.25rem);
   background: #fff8e4;
   color: #3a2418;
-  box-shadow: 0 0 0 var(--px) #5a3420, 0 0 0 calc(3 * var(--px)) #e2c492, 0 0 0 calc(4 * var(--px)) #5a3420;
-  animation: unfold 0.75s cubic-bezier(0.25, 1.35, 0.45, 1) both;
+}
+.note h2 {
+  margin-bottom: 0.9rem;
+  font-size: clamp(2.25rem, 6vw, 3rem);
+}
+.note .actions {
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+}
+.mail .note .trade {
+  background-color: #f0c878;
+}
+.mail .note .trade:hover {
+  background-color: var(--sun);
+}
+.mail .note :focus-visible {
+  outline-color: #a81812;
 }
 @keyframes unfold {
   from {
@@ -1287,20 +1421,58 @@ h1 {
     transform: perspective(1100px);
   }
 }
-.mail:not(.is-show) .mail-sheet {
-  position: absolute;
-  inset: 1rem 1rem auto;
-  visibility: hidden;
-  animation: none;
-}
-.mail-sheet video {
+.note video {
   display: block;
   width: 100%;
-  max-width: calc(46dvh * 16 / 9);
   height: auto;
-  margin: 1rem auto 0;
-  outline: var(--px) solid #14101a;
   background: #14101a;
+}
+.mail.is-show {
+  width: min(100vw, 660px, 92dvh);
+}
+/* Example leaves and their symptoms take turns */
+.slides {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #1f4a33;
+}
+.slides figure {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding-left: 56.25%;
+  opacity: 0;
+  animation: slide 11s step-end infinite;
+}
+.slides figure:first-child {
+  opacity: 1;
+}
+@keyframes slide {
+  0% {
+    opacity: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+  }
+}
+.slides img {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 56.25%;
+  height: 100%;
+  object-fit: cover;
+}
+.slides figcaption {
+  padding: 0.5rem;
+  color: #ffd257;
+  font: 700 clamp(1.3rem, 2.2vw, 1.8rem)/1 var(--pixel);
+}
+.slides .is-well {
+  color: #a6dc6a;
 }
 @media (max-height: 820px) {
   .mail {
@@ -1328,6 +1500,179 @@ h1 {
   background-size: 84px auto;
   background-repeat: no-repeat;
   image-rendering: pixelated;
+}
+
+/* The leaf check */
+.leaf-demo {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--line);
+}
+.leaf-demo h3 {
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+}
+.leaf-demo .leaf-try {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.5rem;
+}
+.leaf-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  margin-top: 1.5rem;
+}
+.leaf-work .actions {
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+}
+.leaf-photo {
+  position: relative;
+  aspect-ratio: 1;
+  max-height: 72dvh;
+  max-width: 72dvh;
+  border: var(--px) solid var(--edge);
+  background: var(--card);
+}
+.leaf-photo.is-over {
+  border-color: var(--action);
+}
+.leaf-photo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.leaf-photo canvas + canvas {
+  image-rendering: pixelated;
+}
+.leaf-photo p {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 2rem;
+  color: var(--muted);
+  text-align: center;
+}
+.leaf-demo label.btn {
+  position: relative;
+  cursor: pointer;
+}
+.leaf-demo label.btn:focus-within {
+  outline: 3px solid var(--chili);
+  outline-offset: 8px;
+}
+.leaf-demo label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+.leaf-demo button.btn {
+  border: 0;
+}
+.leaf-demo button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media not all and (pointer: coarse) {
+  .leaf-demo .only-touch {
+    display: none;
+  }
+}
+.leaf-answer {
+  min-height: 8.5rem;
+}
+.leaf-answer p {
+  margin-top: 0.6rem;
+  color: var(--muted);
+}
+.leaf-demo progress {
+  width: 100%;
+  height: 16px;
+  accent-color: var(--action);
+}
+.leaf-scores {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+.leaf-scores div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 1rem;
+}
+.leaf-scores dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.leaf-scores .bar {
+  grid-column: 1 / -1;
+  height: 12px;
+  background: var(--line);
+}
+.leaf-scores i {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+  transform-origin: left;
+  transition: transform 0.35s steps(12);
+}
+.leaf-scores .is-top {
+  font-weight: 700;
+}
+.leaf-scores .is-top i {
+  background: var(--action);
+}
+.leaf-samples {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+.leaf-samples button {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: var(--px) solid var(--edge);
+  background: var(--card);
+  font: 600 0.875rem/1.2 "Schibsted Grotesk", Arial, sans-serif;
+}
+.leaf-samples button:hover {
+  background: var(--sun);
+  color: #14261c;
+}
+.leaf-samples button[aria-pressed="true"] {
+  border-color: var(--action);
+}
+.leaf-samples img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.leaf-samples span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  align-self: stretch;
+  padding: 0.4rem 0.2rem;
+}
+.leaf-advice {
+  max-width: 72ch;
+  margin-top: 1.5rem;
+  font-weight: 600;
+}
+.leaf-credits {
+  margin-top: 1.25rem;
+  color: var(--muted);
+}
+.leaf-credits summary {
+  min-height: 44px;
+  padding-block: 0.6rem;
+  cursor: pointer;
+  font-weight: 600;
 }
 
 /* About, skills */
@@ -1656,9 +2001,9 @@ td.key {
     width: min(100%, 92px);
   }
   .signs span {
-    padding: 0.15rem 0.3rem 0.2rem;
+    padding: 0.15rem 0.2rem 0.2rem;
     border-width: 2px;
-    font-size: clamp(1rem, 4.6vw, 1.35rem);
+    font-size: clamp(0.8rem, 3.8vw, 1.35rem);
   }
   .boat {
     left: 30%;
@@ -1753,6 +2098,21 @@ td.key {
     padding: 0.15rem 0.4rem 0.2rem;
     border-width: 2px;
     font-size: 1.15rem;
+  }
+  .framed {
+    --band: 21px;
+  }
+  .deck {
+    margin-right: 0.9rem;
+  }
+  .note {
+    --tuck: translate(13px, 14px) rotate(2.4deg);
+  }
+  .leaf-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .leaf-samples {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .game,
   .hero-top,

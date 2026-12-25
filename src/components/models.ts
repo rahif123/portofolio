@@ -22,6 +22,7 @@ import {
   PMREMGenerator,
   Scene,
   ShaderMaterial,
+  Shape,
   SphereGeometry,
   Vector2,
   Vector3,
@@ -34,7 +35,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { nyaGlyphs } from "../content/nya-glyphs";
 
-export type ModelKind = "chili" | "bottle" | "leaf" | "script" | "sick" | "cat";
+export type ModelKind = "chili" | "bottle" | "leaf" | "script" | "sick" | "cat" | "bubble";
 
 /** A tube whose radius varies along the curve, with smooth analytic normals. */
 function taper(
@@ -303,8 +304,37 @@ function cat() {
   return g;
 }
 
-const build = { cat,  chili, bottle, leaf: () => leaf(), script, sick: () => leaf(true) };
+/** Tsumii's speech bubble: three waiting dots and an annoyed mark. */
+function bubble() {
+  const g = new Group();
+  const shell = new MeshPhysicalMaterial({ color: "#8d6fd6", roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+  const white = new MeshPhysicalMaterial({ color: "#fff6e6", roughness: 0.5 });
+  const red = new MeshPhysicalMaterial({ color: "#d8262c", roughness: 0.45, clearcoat: 0.4 });
+  const w = 1.75, h = 1.05, r = 0.55;
+  const s = new Shape();
+  s.moveTo(-w + r, h);
+  s.lineTo(w - r, h).quadraticCurveTo(w, h, w, h - r);
+  s.lineTo(w, -h + r).quadraticCurveTo(w, -h, w - r, -h);
+  s.lineTo(-0.1, -h).lineTo(-0.95, -h - 0.85).lineTo(-0.85, -h);
+  s.lineTo(-w + r, -h).quadraticCurveTo(-w, -h, -w, -h + r);
+  s.lineTo(-w, h - r).quadraticCurveTo(-w, h, -w + r, h);
+  const body = new ExtrudeGeometry(s, { depth: 0.45, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.14, bevelSegments: 5, curveSegments: 16 });
+  g.add(new Mesh(body.translate(0, 0, -0.22), shell));
+  for (const x of [-0.85, 0, 0.85])
+    g.add(new Mesh(new SphereGeometry(0.27, 32, 24).scale(1, 1, 0.6).translate(x, 0, 0.42), white));
+  for (const x of [-1, 1])
+    for (const y of [-1, 1]) {
+      const corner = path([x * 0.5, y * 0.16, 0], [x * 0.2, y * 0.2, 0], [x * 0.16, y * 0.5, 0]);
+      const mark = new Mesh(taper(corner, (t) => 0.1 * Math.sqrt(Math.min(1, t * 12, (1 - t) * 12)), 40, 20), red);
+      mark.position.set(1.95, 1.2, 0.35);
+      g.add(mark);
+    }
+  return g;
+}
+
+const build = { bubble, cat,  chili, bottle, leaf: () => leaf(), script, sick: () => leaf(true) };
 const view: Record<ModelKind, { yaw: number; pitch: number; swing: number; zoom: number }> = {
+  bubble: { yaw: -0.35, pitch: 0.08, swing: 0.8, zoom: 8.2 },
   cat: { yaw: -0.5, pitch: 0.1, swing: 0.7, zoom: 8.6 },
   chili: { yaw: -0.35, pitch: 0.12, swing: 1.5, zoom: 7.6 },
   bottle: { yaw: 0.3, pitch: 0.16, swing: 0.9, zoom: 8 },

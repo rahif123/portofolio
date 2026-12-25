@@ -424,7 +424,7 @@ img {
 .signs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   margin-top: calc(46 * var(--px));
   padding-bottom: calc(3 * var(--px));
 }
@@ -706,6 +706,7 @@ h1 {
 .stage-script {
   background-image: url("/art/stage-script.png");
 }
+.stage-bubble,
 .stage-cat {
   background-image: url("/art/stage-script-open.png");
 }
@@ -1525,6 +1526,13 @@ h1 {
 .cats-poster .btn {
   margin: 1rem 0 0.5rem;
 }
+.tsumii-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.5rem 0 1rem;
+  border: var(--px) solid var(--edge);
+}
 
 /* The leaf check */
 .leaf-demo {
@@ -2017,17 +2025,25 @@ td.key {
   :root {
     --px: 3px;
   }
+  /* Seven signs do not fit side by side on a phone, so they stand in rows of four and three. */
   .signs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.35rem;
     width: 100%;
-    margin-top: calc(66 * var(--px));
+    margin-top: calc(58 * var(--px));
+  }
+  .signs a {
+    width: 25%;
   }
   .signs img {
-    width: min(100%, 92px);
+    width: 52px;
   }
   .signs span {
     padding: 0.15rem 0.2rem 0.2rem;
     border-width: 2px;
-    font-size: clamp(0.72rem, 3.35vw, 1.35rem);
+    font-size: clamp(0.8rem, 3.7vw, 1.35rem);
   }
   .boat {
     left: 30%;

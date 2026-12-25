@@ -1,6 +1,6 @@
 # Muhammad Radithia Fatir’s portfolio
 
-A statically exported Next.js App Router portfolio in English and Indonesian. It includes a simulation where cats evolve to walk, a chili leaf disease check that runs in the browser, a chili price forecasting project, three competition case studies, real experiment figures, and a public CV.
+A statically exported Next.js App Router portfolio in English and Indonesian. It includes a desktop companion with a voice, a simulation where cats evolve to walk, a chili leaf disease check that runs in the browser, a chili price forecasting project, three competition case studies, real experiment figures, and a public CV.
 
 ## Run locally
 
@@ -27,6 +27,7 @@ Edit **src/content/portfolio.ts**. Each translated string pairs English and Indo
 - **Animated frames.** `src/components/aura.tsx` fills the wide border of any `.framed` element: `skills` cycles through fire, lightning, darkness, and light, and `leaves` drops healthy and sick chili leaves.
 - **Leaf check.** `src/components/leaf.tsx` runs the model in `public/daun/model/` with ONNX Runtime Web, so photos stay on the visitor’s device. Text, test results, and data credits are in `src/content/leaf.ts`. `public/_headers` lets Netlify use several processor cores; without it the check still works, only slower. The model answers at 85% confidence or more, a limit chosen from tests on six unseen photo sources.
 - **Walking cats.** `public/kucing/` is a copy of the page files from [kucing-belajar-jalan](https://github.com/rahif123/kucing-belajar-jalan); change them there and copy them back. `src/components/walkers.tsx` loads the page in a frame when the visitor presses start, and the frame follows the theme and language. The results table is in `src/content/cats.ts`. The cat model is “3d modelling my cat: Fripouille” by guillaume bolis (CC BY 4.0, modified), so the credit line in `index.html` must stay.
+- **Tsumii.** `public/tsumii/` holds the video and poster from [saga](https://github.com/rahif123/saga), where `python -m alat.buat_video` renders them; change them there and copy them back. The player is in `src/components/tsumii.tsx`. Keep the voice credit under the video.
 - **Images.** Put real experiment figures in `public/experiments/` and add them to the project’s `figures` with pixel dimensions and both captions. The first figure also appears on the homepage.
 - **CV.** Replace `public/documents/muhammad-radithia-fatir-cv.pdf` with a privacy-reviewed PDF or change `profile.cv`. The current copy redacts the phone number from the submitted CV.
 - **Style.** Fonts, layout, motion, colors, and responsive rules are in `src/app/site.css`. Schibsted Grotesk is served locally. Its license is in `public/fonts/`.

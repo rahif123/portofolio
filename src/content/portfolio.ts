@@ -80,7 +80,7 @@ export type Project = {
   kind: "personal" | "competition";
   category: Copy;
   topic: Copy;
-  model: "chili" | "bottle" | "leaf" | "script" | "sick" | "cat";
+  model: "chili" | "bottle" | "leaf" | "script" | "sick" | "cat" | "bubble";
   modelAlt: Copy;
   sign: Copy;
   highlight?: { value: Copy; label: Copy };
@@ -98,6 +98,63 @@ export type Project = {
   repo?: string;
 };
 export const projects: Project[] = [
+  {
+    slug: "tsumii-desktop-companion",
+    title: bi("Tsumii, a companion in the corner of the screen", "Tsumii, teman di pojok layar"),
+    kind: "personal",
+    category: bi("Voice and language models", "Model suara dan bahasa"),
+    model: "bubble",
+    sign: bi("Tsumii", "Tsumii"),
+    modelAlt: bi("3D model of a purple speech bubble with an annoyed mark", "Model 3D balon ucapan ungu dengan tanda kesal"),
+    highlight: {
+      value: bi("0.77 s", "0,77 dtk"),
+      label: bi("until the first word is written, median of 36 replies", "sampai kata pertama ditulis, nilai tengah dari 36 jawaban"),
+    },
+    topic: bi("A desktop character who listens, remembers, and scolds", "Karakter desktop yang mendengar, mengingat, dan mengomel"),
+    summary: bi(
+      "What would it be like to have a friend on your laptop who knows what you’re doing and has opinions about it? Tsumii stands in the corner of a Windows screen, speaks Japanese with Indonesian subtitles, and complains when I wander from code to videos.",
+      "Bagaimana rasanya punya teman di laptop yang tahu kamu sedang apa, dan punya pendapat soal itu? Tsumii berdiri di pojok layar Windows, berbicara bahasa Jepang dengan subtitle Indonesia, dan mengomel saat saya kabur dari kode ke video.",
+    ),
+    dataset: bi(
+      "Nothing was trained for this project. Once a second, Tsumii reads the name of the program in front, its window title, and how long the laptop has been idle. Titles of chat, banking, and login windows are removed before anything else sees them. She sees the contents of a window only when asked, one picture at a time.",
+      "Tidak ada model yang dilatih untuk proyek ini. Sekali sedetik, Tsumii membaca nama program yang sedang di depan, judul jendelanya, dan berapa lama laptop tidak disentuh. Judul jendela chat, bank, dan halaman masuk dibuang sebelum bagian lain melihatnya. Isi jendela hanya dia lihat saat diminta, satu gambar setiap kali.",
+    ),
+    method: bi(
+      "Ordinary code decides when she speaks, and Claude writes what she says. Whisper turns speech into text on the laptop, so recordings never leave it. Her whole body is one illustration, made with ChatGPT, that a shader bends in real time: blinking, breathing, tilting her head, and moving her lips with the loudness of her voice.",
+      "Kode biasa menentukan kapan dia bicara, dan Claude menulis apa yang dia katakan. Whisper mengubah ucapan menjadi teks di laptop, jadi rekamannya tidak pernah keluar. Seluruh badannya satu ilustrasi, dibuat dengan ChatGPT, yang dilenturkan shader secara langsung: berkedip, bernapas, memiringkan kepala, dan menggerakkan bibir mengikuti keras suaranya.",
+    ),
+    steps: [
+      bi("Notice what is on screen, without prying", "Perhatikan layar tanpa mengintip"),
+      bi("Decide whether to speak", "Putuskan perlu bicara atau tidak"),
+      bi("Write and voice the first sentence early", "Tulis dan suarakan kalimat pertama lebih dulu"),
+      bi("Check every promise in code", "Periksa setiap janji lewat kode"),
+    ],
+    notes: [
+      bi(
+        "Speed made her feel alive, and the slow replies had a pattern. Sometimes Claude reasoned before answering, which took four to five seconds, and once a session started doing that it often continued. Tsumii now notices this and swaps in a fresh session. In the last test, 36 replies over six sessions, none was delayed that way and the slowest began after 1.08 seconds. Creating the voice adds to that.",
+        "Kecepatanlah yang membuatnya terasa hidup, dan jawaban yang lambat ternyata berpola. Kadang Claude menalar dulu sebelum menjawab, yang memakan empat sampai lima detik, dan sesi yang sudah mulai begitu sering berlanjut. Sekarang Tsumii mengenalinya dan mengganti sesinya. Pada uji terakhir, 36 jawaban dalam enam sesi, tidak ada yang tertunda seperti itu dan yang paling lambat dimulai setelah 1,08 detik. Pembuatan suaranya menambah waktu lagi.",
+      ),
+      bi(
+        "Whisper normally processes 30 seconds of audio even for a two-second sentence. Giving it only the length that was spoken, plus some silence, cut the time from 1.4 to 0.3 seconds on a laptop processor. The transcripts of my eight test sentences stayed about as accurate, but the shortest one sometimes came out twice, so repeats are removed.",
+        "Whisper biasanya mengolah 30 detik audio, bahkan untuk kalimat dua detik. Dengan memberinya hanya sepanjang yang diucapkan, ditambah sedikit hening, waktunya turun dari 1,4 menjadi 0,3 detik di prosesor laptop. Hasil tulis delapan kalimat uji saya tetap kurang lebih seakurat semula, tapi kalimat terpendek kadang muncul dua kali, jadi pengulangannya dibuang.",
+      ),
+      bi(
+        "A window can contain text written by anyone, including instructions meant to fool the model. Claude therefore has no tools and cannot write to Tsumii’s memory. It proposes a note or a reminder, and code accepts it only when it answers something I said, never when it answers a picture of the screen.",
+        "Sebuah jendela bisa berisi tulisan siapa pun, termasuk perintah untuk mengelabui modelnya. Karena itu Claude tidak diberi alat apa pun dan tidak bisa menulis ke ingatan Tsumii. Dia mengusulkan catatan atau pengingat, dan kode hanya menerimanya kalau itu jawaban atas ucapan saya, bukan jawaban atas gambar layar.",
+      ),
+    ],
+    publicScore: null,
+    results: bi(
+      "In those 36 replies she set a reminder, saved a note, or started a focus session exactly when she should, and did nothing when she shouldn’t. That is a small test with six sentences I wrote myself, on one laptop, and the speech test used synthetic voices. Reminders only sound while the laptop is on. Window titles, saved notes, and requested pictures are sent to Claude, so she is not a private assistant. She runs only on Windows.",
+      "Dalam 36 jawaban itu, dia memasang pengingat, menyimpan catatan, atau memulai sesi fokus tepat saat seharusnya, dan tidak melakukan apa-apa saat tidak perlu. Ujinya kecil, dengan enam kalimat yang saya tulis sendiri di satu laptop, dan uji pendengarannya memakai suara buatan. Pengingat hanya berbunyi selama laptopnya menyala. Judul jendela, catatan yang disimpan, dan gambar yang diminta dikirim ke Claude, jadi dia bukan asisten yang sepenuhnya privat. Dia hanya berjalan di Windows.",
+    ),
+    lesson: bi(
+      "Making her talk was the easy part. The work was in deciding when she should stay quiet, and in making sure she never says “I’ll remind you” without a reminder behind it.",
+      "Membuatnya bicara adalah bagian yang mudah. Yang sulit adalah menentukan kapan dia harus diam, dan memastikan dia tidak pernah bilang “nanti kuingatkan” tanpa pengingat yang benar-benar tersimpan.",
+    ),
+    figures: [],
+    repo: "https://github.com/rahif123/saga",
+  },
   {
     slug: "cats-learning-to-walk",
     title: bi("Cats Learning to Walk", "Kucing Belajar Jalan"),

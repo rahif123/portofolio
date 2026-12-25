@@ -424,7 +424,7 @@ img {
 .signs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin-top: calc(46 * var(--px));
   padding-bottom: calc(3 * var(--px));
 }
@@ -434,7 +434,7 @@ img {
   text-decoration: none;
 }
 .signs img {
-  width: calc(46 * var(--px));
+  width: min(100%, calc(46 * var(--px)));
   height: auto;
   image-rendering: pixelated;
 }
@@ -705,6 +705,9 @@ h1 {
 }
 .stage-script {
   background-image: url("/art/stage-script.png");
+}
+.stage-cat {
+  background-image: url("/art/stage-script-open.png");
 }
 .model img,
 .model canvas {
@@ -1502,6 +1505,27 @@ h1 {
   image-rendering: pixelated;
 }
 
+/* The walking cats */
+.cats-frame {
+  display: block;
+  width: 100%;
+  min-height: 60dvh;
+  margin-top: 1.5rem;
+  border: 0;
+}
+.cats-poster {
+  margin-top: 1.5rem;
+}
+.cats-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--px) solid var(--edge);
+}
+.cats-poster .btn {
+  margin: 1rem 0 0.5rem;
+}
+
 /* The leaf check */
 .leaf-demo {
   margin-top: clamp(2.5rem, 5vw, 4rem);
@@ -2003,7 +2027,7 @@ td.key {
   .signs span {
     padding: 0.15rem 0.2rem 0.2rem;
     border-width: 2px;
-    font-size: clamp(0.8rem, 3.8vw, 1.35rem);
+    font-size: clamp(0.72rem, 3.35vw, 1.35rem);
   }
   .boat {
     left: 30%;

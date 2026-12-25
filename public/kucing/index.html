@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kucing Belajar Jalan</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1 data-en="Cats Learning to Walk">Kucing Belajar Jalan</h1>
+    <p data-en="These cats are born with a basic walk, but their brains start out random, so they trip over their own feet. In each generation, the ones that walk farthest and most neatly pass on their brains, with small random changes.">Kucing ini lahir dengan gerak jalan bawaan, tapi otaknya masih acak sehingga ia tersandung kakinya sendiri. Tiap generasi, yang berjalan paling jauh dan paling rapi menurunkan otaknya, dengan sedikit perubahan acak.</p>
+  </header>
+  <div class="mode" role="group" aria-label="Mode">
+    <button type="button" data-mode="latihan" aria-pressed="true" data-en="Training">Latihan</button>
+    <button type="button" data-mode="balapan" aria-pressed="false" data-en="Race">Balapan</button>
+  </div>
+  <div class="layar">
+    <canvas id="dunia" role="img" aria-label="Kucing berjalan di gang kampung saat senja" data-en-label="Cats walking through a village alley at dusk"></canvas>
+    <dl id="papan"></dl>
+    <div id="nama" aria-hidden="true" hidden></div>
+    <p id="kabar" aria-live="polite" data-en="Loading the cats…">Memuat kucing…</p>
+  </div>
+  <canvas id="jalur" aria-label="Peta lintasan. Geser di sini untuk menggambar medan." data-en-label="Track map. Drag here to draw terrain."></canvas>
+  <p class="kecil" data-en="Drag on this track map to draw your own hills and dips.">Geser di peta lintasan ini untuk menggambar bukit atau lubangmu sendiri.</p>
+  <div class="kendali">
+    <fieldset><legend data-en="Terrain">Medan</legend><div id="medan"></div></fieldset>
+    <fieldset class="latihan"><legend data-en="Time">Waktu</legend><div>
+      <button type="button" data-cepat="1" aria-pressed="true">1×</button>
+      <button type="button" data-cepat="4" aria-pressed="false">4×</button>
+      <button type="button" id="lompat" data-en="Skip 5 generations">Lompat 5 generasi</button>
+      <button type="button" id="ulang" data-en="Start over">Mulai dari nol</button>
+    </div></fieldset>
+    <fieldset class="balapan" hidden><legend data-en="Race">Balapan</legend><div><button type="button" id="mulai" data-en="Race again">Lari lagi</button></div></fieldset>
+  </div>
+  <div class="bawah">
+    <section><h2 id="jotak" data-en="Inside the brain">Isi otaknya</h2><canvas id="otak" role="img" aria-label="Sel saraf kucing terdepan yang sedang menyala" data-en-label="Active neurons of the leading cat"></canvas></section>
+    <section><h2 data-en="Best distance per generation">Jarak terbaik tiap generasi</h2><canvas id="grafik" role="img" aria-label="Grafik jarak terbaik" data-en-label="Chart of the best distances"></canvas></section>
+  </div>
+  <p class="kecil kredit" data-en="Cat model: &lt;a href=&quot;https://sketchfab.com/3d-models/3d-modelling-my-cat-fripouille-0ab14bf98e754f8d90fe1bf1c84ca66c&quot;&gt;“3d modelling my cat: Fripouille”&lt;/a&gt; by &lt;a href=&quot;https://sketchfab.com/guillaume.bolis.neko&quot;&gt;guillaume bolis&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;&gt;CC BY 4.0&lt;/a&gt;, modified: bones, fur, eyes, whiskers, and colors. Alley textures: &lt;a href=&quot;https://polyhaven.com&quot;&gt;Poly Haven&lt;/a&gt;, CC0.">Model kucing: <a href="https://sketchfab.com/3d-models/3d-modelling-my-cat-fripouille-0ab14bf98e754f8d90fe1bf1c84ca66c">“3d modelling my cat: Fripouille”</a> oleh <a href="https://sketchfab.com/guillaume.bolis.neko">guillaume bolis</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, dimodifikasi: tulang, bulu, mata, kumis, dan warna. Tekstur gang: <a href="https://polyhaven.com">Poly Haven</a>, CC0.</p>
+</main>
+<script src="planck.min.js"></script>
+<script src="sim.js"></script>
+<script src="terlatih.js"></script>
+<script src="panggung.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@ import {
   type Project,
 } from "../content/portfolio";
 import { Achievements, Header, PriceChart } from "./interactive";
+import { CATS } from "../content/cats";
 import { LEAF } from "../content/leaf";
 import { Cat } from "./cat";
 import { Game } from "./game";
@@ -21,6 +22,7 @@ import { LeafDemo, LeafResults, LeafSources } from "./leaf";
 import { Letter } from "./letter";
 import { Model } from "./model";
 import { Sky } from "./sky";
+import { CatsDemo, CatsResults } from "./walkers";
 import { ChiliResults, Forecast, Patterns } from "./chili";
 import { DownloadIcon, SocialIcon } from "./icons";
 export function metadata(lang: Lang, p?: Project): Metadata {
@@ -253,6 +255,7 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
   const p = projects[index];
   const chili = p.slug === CHILI;
   const isLeaf = p.slug === LEAF;
+  const isCats = p.slug === CATS;
   const near = [
     [projects[(index + projects.length - 1) % projects.length], ui.previous[l]],
     [projects[(index + 1) % projects.length], ui.next[l]],
@@ -272,6 +275,7 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
           <Model kind={p.model} alt={p.modelAlt[l]} />
         </header>
         {isLeaf && <LeafDemo lang={l} />}
+        {isCats && <CatsDemo lang={l} />}
         {chili && <PriceChart lang={l} />}
         <div className="article-grid">
           <aside>
@@ -341,6 +345,7 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
               )}
               {chili && <ChiliResults lang={l} />}
               {isLeaf && <LeafResults lang={l} />}
+              {isCats && <CatsResults lang={l} />}
               <p>{p.results[l]}</p>
               {chili && <Forecast lang={l} />}
               {p.earlier && (

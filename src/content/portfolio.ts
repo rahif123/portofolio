@@ -80,7 +80,7 @@ export type Project = {
   kind: "personal" | "competition";
   category: Copy;
   topic: Copy;
-  model: "chili" | "bottle" | "leaf" | "script" | "sick";
+  model: "chili" | "bottle" | "leaf" | "script" | "sick" | "cat";
   modelAlt: Copy;
   sign: Copy;
   highlight?: { value: Copy; label: Copy };
@@ -98,6 +98,59 @@ export type Project = {
   repo?: string;
 };
 export const projects: Project[] = [
+  {
+    slug: "cats-learning-to-walk",
+    title: bi("Cats Learning to Walk", "Kucing Belajar Jalan"),
+    kind: "personal",
+    category: bi("Neuroevolution", "Neuroevolusi"),
+    model: "cat",
+    sign: bi("Cats", "Kucing"),
+    modelAlt: bi("3D model of an orange cat walking", "Model 3D kucing oranye yang sedang berjalan"),
+    highlight: {
+      value: bi("31%", "31%"),
+      label: bi("farther on uneven ground after varied training", "lebih jauh di medan tidak rata setelah latihan yang beragam"),
+    },
+    topic: bi("Small neural networks that evolve in the browser", "Jaringan saraf kecil yang berevolusi di browser"),
+    summary: bi(
+      "Does a cat that has only ever walked on flat ground cope with hills and stairs? I bred small brains in a physics simulation to find out. You can train your own and race them.",
+      "Apakah kucing yang hanya pernah berjalan di tanah datar sanggup melewati bukit dan tangga? Saya membiakkan otak kecil di simulasi fisika untuk mencari tahu. Kamu bisa melatih kucingmu sendiri dan mengadunya.",
+    ),
+    dataset: bi(
+      "There is no dataset. The cats learn from their own attempts in a 2D physics world, drawn in 3D. A cat senses 22 numbers: its joint angles and speeds, body motion, which paws touch the ground, the height of the ground ahead, and its walking rhythm.",
+      "Tidak ada dataset. Kucingnya belajar dari percobaan mereka sendiri di dunia fisika 2D yang digambar dalam 3D. Seekor kucing merasakan 22 angka: sudut dan kecepatan sendinya, gerak badannya, telapak mana yang menapak, tinggi tanah di depannya, dan irama langkahnya.",
+    ),
+    method: bi(
+      "Every cat is born with the same four-beat walk, which I drew by watching real cats. Its brain, a network with 12 hidden neurons, adjusts the eight leg joints on top of that. In each generation, 40 cats walk, and those that go far with a steady gait pass on their weights with small random changes. I trained three groups on flat ground only and three on flat ground, hills, stairs, and rocks, each for the same eight minutes.",
+      "Semua kucing lahir dengan gerak jalan empat ketukan yang sama, yang saya buat dari mengamati kucing sungguhan. Otaknya, jaringan dengan 12 neuron tersembunyi, menyesuaikan delapan sendi kaki di atas gerak itu. Di tiap generasi, 40 kucing berjalan, lalu yang jauh dan rapi langkahnya mewariskan bobot otaknya dengan sedikit perubahan acak. Saya melatih tiga kelompok di tanah datar saja dan tiga kelompok di tanah datar, bukit, tangga, dan batu, masing-masing selama delapan menit.",
+    ),
+    steps: [
+      bi("Build the body and the world", "Bangun badan dan dunianya"),
+      bi("Give every cat a basic walk", "Beri gerak jalan bawaan"),
+      bi("Evolve the brains", "Evolusikan otaknya"),
+      bi("Test on new terrain", "Uji di medan baru"),
+    ],
+    notes: [
+      bi(
+        "The first cats cheated. When I rewarded distance alone, they hopped or threw themselves forward and fell. Now each meter counts for less when the cat tilts, bounces, or leaves the ground, and that is what made them walk.",
+        "Kucing-kucing pertama curang. Saat yang saya hargai hanya jarak, mereka melompat-lompat atau melempar badan ke depan lalu jatuh. Sekarang tiap meter bernilai lebih kecil kalau badannya miring, memantul, atau melayang, dan itulah yang membuat mereka berjalan.",
+      ),
+      bi(
+        "The final test uses 40 new runs per cat and terrain, with random pushes that never appeared in training. I also ran the inborn walk without a brain, to see what the training really adds.",
+        "Ujian akhirnya memakai 40 lari baru per kucing dan medan, dengan gangguan acak yang tidak pernah muncul saat latihan. Saya juga menjalankan gerak bawaan tanpa otak, untuk melihat apa yang benar-benar ditambahkan oleh latihan.",
+      ),
+    ],
+    publicScore: null,
+    results: bi(
+      "Cats trained on flat ground were fastest there, dry or slippery, but lost on uneven terrain. On hills, stairs, and rocks, cats trained on varied ground went 31% farther and fell in 18% of runs instead of 28%. The inborn walk fell least of all, 13%, but also covered the least uneven ground. With only three cats per group the evidence is modest: the best flat-trained cat beat the weakest all-terrain one. The physics is two-dimensional, so no cat can fall sideways.",
+      "Kucing yang dilatih di tanah datar paling cepat di sana, kering maupun licin, tapi kalah di medan tidak rata. Di bukit, tangga, dan batu, kucing yang dilatih di medan beragam berjalan 31% lebih jauh dan jatuh pada 18% lari, bukan 28%. Gerak bawaan justru paling jarang jatuh, 13%, tapi jarak tempuhnya di medan tidak rata juga paling pendek. Dengan hanya tiga kucing per kelompok, buktinya masih terbatas: kucing datar terbaik mengalahkan kucing segala medan terlemah. Fisikanya dua dimensi, jadi kucingnya tidak bisa jatuh ke samping.",
+    ),
+    lesson: bi(
+      "The cats optimize exactly what I score, not what I mean. Most of the work was turning “walk like a cat” into a number.",
+      "Kucing mengejar persis apa yang saya nilai, bukan apa yang saya maksud. Sebagian besar pekerjaannya adalah mengubah “berjalan seperti kucing” menjadi angka.",
+    ),
+    figures: [],
+    repo: "https://github.com/rahif123/kucing-belajar-jalan",
+  },
   {
     slug: "chili-leaf-check",
     title: bi("Checking chili leaves for disease", "Mengecek penyakit daun cabai"),

@@ -3,6 +3,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
+  ConeGeometry,
   Color,
   CylinderGeometry,
   DirectionalLight,
@@ -21,6 +22,7 @@ import {
   PMREMGenerator,
   Scene,
   ShaderMaterial,
+  SphereGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -32,7 +34,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { nyaGlyphs } from "../content/nya-glyphs";
 
-export type ModelKind = "chili" | "bottle" | "leaf" | "script" | "sick";
+export type ModelKind = "chili" | "bottle" | "leaf" | "script" | "sick" | "cat";
 
 /** A tube whose radius varies along the curve, with smooth analytic normals. */
 function taper(
@@ -253,8 +255,57 @@ function script() {
   return g;
 }
 
-const build = { chili, bottle, leaf: () => leaf(), script, sick: () => leaf(true) };
+const ORANGE = new Color("#e08a34"), STRIPE = new Color("#a5501c"), CREAM = new Color("#fbeed2");
+/** An orange cat in mid-step, facing right. */
+function cat() {
+  const g = new Group();
+  const fur = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.75 });
+  const dark = new MeshPhysicalMaterial({ color: "#1c1512", roughness: 0.25 });
+  const pink = new MeshPhysicalMaterial({ color: "#d9807a", roughness: 0.6 });
+  const add = (geo: BufferGeometry, tint: (p: Vector3) => Color) => {
+    const at = geo.getAttribute("position"), c = new Float32Array(at.count * 3), p = new Vector3();
+    for (let i = 0; i < at.count; i++) tint(p.fromBufferAttribute(at, i)).toArray(c, i * 3);
+    geo.setAttribute("color", new BufferAttribute(c, 3));
+    g.add(new Mesh(geo, fur));
+  };
+  const round = (t: number) => Math.pow(Math.max(0, 1 - Math.pow(2 * t - 1, 6)), 0.5);
+  add(
+    taper(path([-1.55, 0.42, 0], [-0.8, 0.52, 0], [0.2, 0.4, 0], [1, 0.52, 0], [1.4, 0.75, 0], [1.75, 1.15, 0]), (t) => (0.55 - 0.09 * Math.sin(t * Math.PI)) * round(t)),
+    (p) => (p.y < 0.13 || p.x > 1.32 - 0.5 * (0.5 - p.y) ? CREAM : Math.sin(p.x * 7.5 + p.y) > 0.55 ? STRIPE : ORANGE),
+  );
+  add(
+    taper(path([-1.4, 0.6, 0], [-1.95, 0.95, 0], [-2.1, 1.6, 0], [-1.85, 2.2, 0], [-1.45, 2.4, 0]), (t) => (0.17 - 0.03 * t) * Math.sqrt(Math.min(1, (1 - t) * 14))),
+    (p) => (Math.sin(p.y * 11) > 0.3 ? STRIPE : ORANGE),
+  );
+  const leg = (z: number, ...p: [number, number][]) => {
+    const thick = p.length === 5;
+    add(
+      taper(path(...p.map(([x, y]): [number, number, number] => [x, y, z])), (t) => (thick ? 0.36 - 0.42 * Math.min(t, 0.5) : 0.27 - 0.2 * Math.min(t, 0.5)) * Math.sqrt(Math.min(1, t * 12, (1 - t) * 14))),
+      (v) => (v.y < -0.42 ? CREAM : ORANGE),
+    );
+  };
+  leg(0.27, [-1.1, 0.35], [-0.95, -0.2], [-1.4, -0.62], [-1.5, -1.12], [-1.2, -1.2]);
+  leg(-0.27, [-1.1, 0.35], [-0.65, -0.2], [-0.9, -0.65], [-0.75, -1.12], [-0.42, -1.2]);
+  leg(0.25, [1, 0.35], [1.1, -0.3], [1.5, -0.8], [1.78, -0.88]);
+  leg(-0.25, [1, 0.35], [0.9, -0.35], [0.72, -1.1], [0.98, -1.2]);
+  const ball = (r: number, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) =>
+    new SphereGeometry(r, 48, 32).scale(sx, sy, sz).translate(x, y, z);
+  add(ball(0.56, 1.85, 1.32, 0, 1, 0.92, 1), (p) =>
+    p.x > 2.05 && p.y < 1.25 ? CREAM : p.y > 1.5 && Math.sin(p.z * 17 + 1.57) > 0.45 ? STRIPE : ORANGE,
+  );
+  add(ball(0.24, 2.27, 1.14, 0, 1, 0.75, 1.25), () => CREAM);
+  for (const s of [-1, 1]) {
+    add(new ConeGeometry(0.23, 0.46, 24).rotateX(s * 0.32).translate(1.72, 1.92, s * 0.32), () => ORANGE);
+    g.add(new Mesh(new ConeGeometry(0.13, 0.32, 24).rotateX(s * 0.32).translate(1.84, 1.88, s * 0.32), pink));
+    g.add(new Mesh(ball(0.1, 2.3, 1.42, s * 0.25, 0.7, 1.15, 0.9), dark));
+  }
+  g.add(new Mesh(ball(0.07, 2.5, 1.24, 0, 0.8, 0.7, 1.3), pink));
+  return g;
+}
+
+const build = { cat,  chili, bottle, leaf: () => leaf(), script, sick: () => leaf(true) };
 const view: Record<ModelKind, { yaw: number; pitch: number; swing: number; zoom: number }> = {
+  cat: { yaw: -0.5, pitch: 0.1, swing: 0.7, zoom: 8.6 },
   chili: { yaw: -0.35, pitch: 0.12, swing: 1.5, zoom: 7.6 },
   bottle: { yaw: 0.3, pitch: 0.16, swing: 0.9, zoom: 8 },
   leaf: { yaw: -0.3, pitch: 0.1, swing: 0.8, zoom: 9 },

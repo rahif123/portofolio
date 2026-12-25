@@ -1,6 +1,6 @@
 # Muhammad Radithia Fatir’s portfolio
 
-A statically exported Next.js App Router portfolio in English and Indonesian. It includes a chili leaf disease check that runs in the browser, a chili price forecasting project, three competition case studies, real experiment figures, and a public CV.
+A statically exported Next.js App Router portfolio in English and Indonesian. It includes a simulation where cats evolve to walk, a chili leaf disease check that runs in the browser, a chili price forecasting project, three competition case studies, real experiment figures, and a public CV.
 
 ## Run locally
 
@@ -26,6 +26,7 @@ Edit **src/content/portfolio.ts**. Each translated string pairs English and Indo
 - **Letter.** `src/components/letter.tsx` flips a sealed letter into view once per visit; it holds two letters in animated frames, the game in front and the leaf check tucked behind, and a button makes them trade places. Its text is in `game.letter` in `portfolio.ts`. To see it again, close the tab and open the site in a new one. The background and letter are drawn by `python scripts/game-art.py` (needs numpy and pillow).
 - **Animated frames.** `src/components/aura.tsx` fills the wide border of any `.framed` element: `skills` cycles through fire, lightning, darkness, and light, and `leaves` drops healthy and sick chili leaves.
 - **Leaf check.** `src/components/leaf.tsx` runs the model in `public/daun/model/` with ONNX Runtime Web, so photos stay on the visitor’s device. Text, test results, and data credits are in `src/content/leaf.ts`. `public/_headers` lets Netlify use several processor cores; without it the check still works, only slower. The model answers at 85% confidence or more, a limit chosen from tests on six unseen photo sources.
+- **Walking cats.** `public/kucing/` is a copy of the page files from [kucing-belajar-jalan](https://github.com/rahif123/kucing-belajar-jalan); change them there and copy them back. `src/components/walkers.tsx` loads the page in a frame when the visitor presses start, and the frame follows the theme and language. The results table is in `src/content/cats.ts`. The cat model is “3d modelling my cat: Fripouille” by guillaume bolis (CC BY 4.0, modified), so the credit line in `index.html` must stay.
 - **Images.** Put real experiment figures in `public/experiments/` and add them to the project’s `figures` with pixel dimensions and both captions. The first figure also appears on the homepage.
 - **CV.** Replace `public/documents/muhammad-radithia-fatir-cv.pdf` with a privacy-reviewed PDF or change `profile.cv`. The current copy redacts the phone number from the submitted CV.
 - **Style.** Fonts, layout, motion, colors, and responsive rules are in `src/app/site.css`. Schibsted Grotesk is served locally. Its license is in `public/fonts/`.
@@ -33,7 +34,7 @@ Edit **src/content/portfolio.ts**. Each translated string pairs English and Indo
 - **Storm.** In the dark theme `src/components/storm.ts` draws rain and lightning around each 3D model, and the lightning lights the model. There is one double flash every seven seconds, and reduced motion turns the animation off.
 - **Cat.** `src/components/cat.tsx` animates the cat in the hero from `cat-body.png` and `cat-head.png`; the tail and eyes are drawn live.
 - **Pixel art.** `public/art/ground-*.png` (riverbank by day, dusk, and night, and the moon), `boat.png`, and the `stage-*.png` backdrops are drawn at one art pixel per image pixel and scaled by `--px` in `site.css`. `public/fonts/handjet.woff2` is modified so its zero has no slash and cannot be misread as an 8.
-- **3D models.** The chili, bottle, leaf, spotted leaf (`sick`), and script letters are generated with three.js in `src/components/models.ts`, rendered small, then turned into sprites by a shader. Each project picks one with `model`. The matching PNG in `public/art/` shows while the model loads or when WebGL is unavailable; `sprite-*.png` are the signs in the hero.
+- **3D models.** The cat, chili, bottle, leaf, spotted leaf (`sick`), and script letters are generated with three.js in `src/components/models.ts`, rendered small, then turned into sprites by a shader. Each project picks one with `model`. The matching PNG in `public/art/` shows while the model loads or when WebGL is unavailable; `sprite-*.png` are the signs in the hero.
 - **Chili project.** Weekly prices for the interactive chart are in `src/content/chili-prices.json`. Result, pattern, and forecast numbers are in `src/components/chili.tsx`.
 
 ## Evidence and availability

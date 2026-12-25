@@ -120,8 +120,8 @@ export const projects: Project[] = [
       "Tidak ada model yang dilatih untuk proyek ini. Sekali sedetik, Tsumii membaca nama program yang sedang di depan, judul jendelanya, dan berapa lama laptop tidak disentuh. Judul jendela chat, bank, dan halaman masuk dibuang sebelum bagian lain melihatnya. Isi jendela hanya dia lihat saat diminta, satu gambar setiap kali.",
     ),
     method: bi(
-      "Ordinary code decides when she speaks, and Claude writes what she says. Whisper turns speech into text on the laptop, so recordings never leave it. Her whole body is one illustration, made with ChatGPT, that a shader bends in real time: blinking, breathing, tilting her head, and moving her lips with the loudness of her voice.",
-      "Kode biasa menentukan kapan dia bicara, dan Claude menulis apa yang dia katakan. Whisper mengubah ucapan menjadi teks di laptop, jadi rekamannya tidak pernah keluar. Seluruh badannya satu ilustrasi, dibuat dengan ChatGPT, yang dilenturkan shader secara langsung: berkedip, bernapas, memiringkan kepala, dan menggerakkan bibir mengikuti keras suaranya.",
+      "Ordinary code decides when she speaks, and Claude writes what she says. Whisper turns speech into text on the laptop, so recordings never leave it. Her full-size body is one illustration, made with ChatGPT, that a shader bends in real time: blinking, breathing, tilting her head, and moving her lips with the loudness of her voice.",
+      "Kode biasa menentukan kapan dia bicara, dan Claude menulis apa yang dia katakan. Whisper mengubah ucapan menjadi teks di laptop, jadi rekamannya tidak pernah keluar. Badan ukuran penuhnya satu ilustrasi, dibuat dengan ChatGPT, yang dilenturkan shader secara langsung: berkedip, bernapas, memiringkan kepala, dan menggerakkan bibir mengikuti keras suaranya.",
     ),
     steps: [
       bi("Notice what is on screen, without prying", "Perhatikan layar tanpa mengintip"),
@@ -141,6 +141,10 @@ export const projects: Project[] = [
       bi(
         "A window can contain text written by anyone, including instructions meant to fool the model. Claude therefore has no tools and cannot write to Tsumii’s memory. It proposes a note or a reminder, and code accepts it only when it answers something I said, never when it answers a picture of the screen.",
         "Sebuah jendela bisa berisi tulisan siapa pun, termasuk perintah untuk mengelabui modelnya. Karena itu Claude tidak diberi alat apa pun dan tidak bisa menulis ke ingatan Tsumii. Dia mengusulkan catatan atau pengingat, dan kode hanya menerimanya kalau itu jawaban atas ucapan saya, bukan jawaban atas gambar layar.",
+      ),
+      bi(
+        "She also has a small form that wanders along the bottom of the screen and can be picked up and dropped. The first version was cut out of an AI-generated picture and looked like it, so this one is drawn by code, one brush stroke at a time. Every part is drawn three times with a slightly different wobble, and the three take turns, so the lines stay alive the way they do in hand-drawn animation. A single leg drawing with a hip and a knee covers walking, running, and dangling in the air.",
+        "Dia juga punya bentuk kecil yang keluyuran di tepi bawah layar dan bisa diangkat lalu dijatuhkan. Versi pertamanya dipotong dari gambar buatan AI dan memang terlihat begitu, jadi yang sekarang digambar lewat kode, satu goresan kuas demi satu goresan. Setiap bagian digambar tiga kali dengan goyangan yang sedikit berbeda lalu ditampilkan bergantian, sehingga garisnya terasa hidup seperti animasi gambar tangan. Satu gambar kaki dengan sendi pinggul dan lutut cukup untuk berjalan, berlari, dan terayun di udara.",
       ),
     ],
     publicScore: null,

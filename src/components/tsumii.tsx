@@ -2,14 +2,14 @@ import { bi, type Lang } from "../content/portfolio";
 
 export const TSUMII = "tsumii-desktop-companion";
 const text = {
-  heading: bi("Meet her in 35 seconds", "Kenalan dalam 35 detik"),
+  heading: bi("Meet her in 41 seconds", "Kenalan dalam 41 detik"),
   hint: bi(
     "With sound. She speaks Japanese, and the subtitles are in Indonesian.",
     "Dengan suara. Dia berbicara bahasa Jepang dengan subtitle bahasa Indonesia.",
   ),
   video: bi(
-    "Tsumii scolds the user for watching videos, explains a division by zero error, and gives a dinner reminder.",
-    "Tsumii menegur pengguna yang menonton video, menjelaskan galat pembagian dengan nol, dan mengingatkan makan malam.",
+    "Tsumii scolds the user for watching videos, explains a division by zero error, then turns into a small version of herself who runs around, protests when picked up, and falls asleep.",
+    "Tsumii menegur pengguna yang menonton video, menjelaskan galat pembagian dengan nol, lalu berubah jadi versi kecil yang berlarian, protes saat diangkat, dan tertidur.",
   ),
   note: bi(
     "The desktop and dialogue were written for this video. Her body, movement, and speech bubble are drawn by the same code as the app. Voice: AivisSpeech 花音.",

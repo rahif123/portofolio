@@ -116,8 +116,8 @@ export const projects: Project[] = [
       "Bagaimana rasanya punya teman di laptop yang tahu kamu sedang apa, dan punya pendapat soal itu? Tsumii berdiri di pojok layar Windows, berbicara bahasa Jepang dengan subtitle Indonesia, dan mengomel saat saya kabur dari kode ke video.",
     ),
     dataset: bi(
-      "Nothing was trained for this project. Once a second, Tsumii reads the name of the program in front, its window title, and how long the laptop has been idle. Titles of chat, banking, and login windows are removed before anything else sees them. She sees the contents of a window only when asked, one picture at a time. For her evening summary, the laptop keeps how long each kind of activity lasted for 14 days, without program names or titles.",
-      "Tidak ada model yang dilatih untuk proyek ini. Sekali sedetik, Tsumii membaca nama program yang sedang di depan, judul jendelanya, dan berapa lama laptop tidak disentuh. Judul jendela chat, bank, dan halaman masuk dibuang sebelum bagian lain melihatnya. Isi jendela hanya dia lihat saat diminta, satu gambar setiap kali. Untuk rangkuman malamnya, laptop menyimpan lama tiap jenis kegiatan selama 14 hari, tanpa nama program atau judul jendela.",
+      "Nothing was trained for this project. Once a second, Tsumii reads the name of the program in front, its window title, and how long the laptop has been idle. Titles of chat, banking, and login windows are removed before anything else sees them. She sees the contents of a window only when asked, one picture at a time. For her evening summary, the laptop keeps how long each kind of activity lasted for 14 days, without program names or titles. She also writes a short diary page each night, kept on the laptop and limited to 90 pages.",
+      "Tidak ada model yang dilatih untuk proyek ini. Sekali sedetik, Tsumii membaca nama program yang sedang di depan, judul jendelanya, dan berapa lama laptop tidak disentuh. Judul jendela chat, bank, dan halaman masuk dibuang sebelum bagian lain melihatnya. Isi jendela hanya dia lihat saat diminta, satu gambar setiap kali. Untuk rangkuman malamnya, laptop menyimpan lama tiap jenis kegiatan selama 14 hari, tanpa nama program atau judul jendela. Setiap malam dia juga menulis satu halaman pendek buku harian, yang disimpan di laptop dan dibatasi 90 halaman.",
     ),
     method: bi(
       "Ordinary code decides when she speaks, and Claude writes what she says. Whisper turns speech into text on the laptop, so recordings never leave it. Her full-size body is one illustration, made with ChatGPT, that a shader bends in real time: blinking, breathing, tilting her head, and moving her lips with the loudness of her voice.",
@@ -146,6 +146,14 @@ export const projects: Project[] = [
         "She also has a small form that wanders along the bottom of the screen, jumps onto open windows, and falls off when one is closed or yanked away. The first version was cut out of an AI-generated picture and looked like it, so this one is drawn by code, one brush stroke at a time. Every part is drawn three times with a slightly different wobble, and the three take turns, so the lines stay alive the way they do in hand-drawn animation. A single leg drawing with a hip and a knee covers walking, running, and dangling in the air.",
         "Dia juga punya bentuk kecil yang keluyuran di tepi bawah layar, melompat ke atas jendela yang terbuka, dan jatuh saat jendelanya ditutup atau disentak. Versi pertamanya dipotong dari gambar buatan AI dan memang terlihat begitu, jadi yang sekarang digambar lewat kode, satu goresan kuas demi satu goresan. Setiap bagian digambar tiga kali dengan goyangan yang sedikit berbeda lalu ditampilkan bergantian, sehingga garisnya terasa hidup seperti animasi gambar tangan. Satu gambar kaki dengan sendi pinggul dan lutut cukup untuk berjalan, berlari, dan terayun di udara.",
       ),
+      bi(
+        "She can wait for her name instead of a shortcut. That mode is off until I turn it on, because it keeps the microphone open. Speech becomes text on the laptop, and any sentence that doesn’t start or end with her name is thrown away there. On 122 synthetic recordings the larger Whisper model missed none of the 51 calls and never woke up by mistake; the smaller one missed two and woke up once. I tuned the rule on those same recordings, so real voices will do worse.",
+        "Dia bisa menunggu namanya dipanggil, tanpa tombol cepat. Mode ini mati sampai saya menyalakannya, karena membuat mik terus terbuka. Ucapan diubah menjadi teks di laptop, dan kalimat yang tidak diawali atau diakhiri namanya langsung dibuang di situ. Pada 122 rekaman suara buatan, model Whisper yang besar tidak melewatkan satu pun dari 51 panggilan dan tidak pernah salah terbangun; yang kecil melewatkan dua dan salah terbangun sekali. Aturannya saya susun dari rekaman yang sama, jadi hasil dengan suara asli akan lebih rendah.",
+      ),
+      bi(
+        "The version on this page is the desktop one rewritten in JavaScript. A test feeds both the same random numbers and the same events, then compares every pose, so the two can’t drift apart without me noticing.",
+        "Versi di halaman ini adalah versi desktop yang ditulis ulang dengan JavaScript. Sebuah uji memberi keduanya angka acak dan kejadian yang sama, lalu membandingkan setiap posenya, jadi keduanya tidak bisa berbeda tanpa ketahuan.",
+      ),
     ],
     publicScore: null,
     results: bi(
@@ -157,7 +165,7 @@ export const projects: Project[] = [
       "Membuatnya bicara adalah bagian yang mudah. Yang sulit adalah menentukan kapan dia harus diam, dan memastikan dia tidak pernah bilang “nanti kuingatkan” tanpa pengingat yang benar-benar tersimpan.",
     ),
     figures: [],
-    repo: "https://github.com/rahif123/saga",
+    repo: "https://github.com/rahif123/Tsumii",
   },
   {
     slug: "cats-learning-to-walk",

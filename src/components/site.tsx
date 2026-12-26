@@ -22,10 +22,11 @@ import { LeafDemo, LeafResults, LeafSources } from "./leaf";
 import { Letter } from "./letter";
 import { Model } from "./model";
 import { Sky } from "./sky";
-import { TSUMII, TsumiiVideo } from "./tsumii";
+import { TsumiiPlay, TsumiiVideo } from "./tsumii";
 import { CatsDemo, CatsResults } from "./walkers";
 import { ChiliResults, Forecast, Patterns } from "./chili";
 import { DownloadIcon, SocialIcon } from "./icons";
+const TSUMII = "tsumii-desktop-companion";
 export function metadata(lang: Lang, p?: Project): Metadata {
   const path = p ? "projects/" + p.slug + "/" : "";
   const title =
@@ -277,7 +278,12 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
         </header>
         {isLeaf && <LeafDemo lang={l} />}
         {isCats && <CatsDemo lang={l} />}
-        {p.slug === TSUMII && <TsumiiVideo lang={l} />}
+        {p.slug === TSUMII && (
+          <>
+            <TsumiiPlay lang={l} />
+            <TsumiiVideo lang={l} />
+          </>
+        )}
         {chili && <PriceChart lang={l} />}
         <div className="article-grid">
           <aside>

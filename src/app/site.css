@@ -1526,6 +1526,46 @@ h1 {
 .cats-poster .btn {
   margin: 1rem 0 0.5rem;
 }
+/* The space above the boxes is her stage. */
+.tsumii-play h2 + p {
+  max-width: 44rem;
+  margin-top: 1rem;
+}
+.tsumii-tips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: end;
+  margin: clamp(6.5rem, 21dvh, 9.5rem) 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.tsumii-tip {
+  padding: 1rem 1.25rem 1.25rem;
+  border: var(--px) solid var(--edge);
+  background: var(--card);
+}
+.tsumii-tip:nth-child(2) {
+  margin-bottom: 1.75rem;
+}
+.tsumii-tip strong {
+  display: block;
+  font: 700 1.5rem/1.2 var(--pixel);
+}
+.tsumii-home {
+  position: fixed;
+  left: var(--gutter);
+  bottom: 1rem;
+  z-index: 8;
+}
+@media (max-width: 700px) {
+  .tsumii-tips {
+    grid-template-columns: 1fr;
+  }
+  .tsumii-tip:nth-child(2) {
+    margin-bottom: 0;
+  }
+}
 .tsumii-video {
   display: block;
   width: 100%;

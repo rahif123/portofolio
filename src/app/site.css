@@ -1626,6 +1626,64 @@ h1 {
   color: var(--muted);
   text-align: center;
 }
+.leaf-photo .is-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+.leaf-photo .is-zoomed:active {
+  cursor: grabbing;
+}
+.leaf-photo canvas + canvas {
+  pointer-events: none;
+}
+.leaf-frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  max-width: 72dvh;
+  margin-top: 1rem;
+}
+.leaf-frame label {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}
+.leaf-demo .leaf-frame input {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  opacity: 1;
+  accent-color: var(--action);
+}
+.leaf-frame div {
+  display: flex;
+  gap: 0.25rem;
+}
+.leaf-frame button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: var(--px) solid var(--edge);
+  background: var(--card);
+}
+.leaf-frame button:not(:disabled):hover {
+  background: var(--sun);
+  color: #14261c;
+}
+.leaf-frame svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.leaf-frame p {
+  flex-basis: 100%;
+}
 .leaf-demo label.btn {
   position: relative;
   cursor: pointer;

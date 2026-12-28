@@ -267,13 +267,14 @@ export const projects: Project[] = [
     ],
     publicScore: null,
     results: bi(
-      "The model answers only when it is at least 85% confident, which covers about 75% of the photos. On average, 85% of those answers are right. It has clear weak spots: in the Kupang photos, 45% of healthy leaves were flagged as sick, whole plants confuse it, and it can be confidently wrong about pests or diseases outside the four symptoms. Anthracnose counts as spots because I had too few photos to separate it.",
-      "Model hanya menjawab saat keyakinannya minimal 85%, yaitu pada sekitar 75% foto. Rata-rata 85% jawabannya benar. Kelemahannya jelas: di foto Kupang, 45% daun sehat dikira bergejala, foto tanaman utuh membingungkannya, dan hama atau penyakit di luar empat gejala ini bisa ditebak keliru dengan yakin. Antraknosa masuk kelompok bercak karena fotonya belum cukup untuk dibedakan.",
+      "The model answers only when it is at least 85% confident, which covers about 75% of the photos. On average, 85% of those answers are right. It has clear weak spots: in the Kupang photos, 45% of healthy leaves were flagged as sick, whole plants confuse it, and it can be confidently wrong about pests or diseases outside the four symptoms. Anthracnose counts as spots because I had too few photos to separate it. A later check used 60 openly licensed iNaturalist photos, labeled by eye with help from an AI assistant before the model ran, not by a plant expert. None of the 30 healthy plants was flagged, but only 18 of the 30 sick ones were caught (60%). Many of the misses were photos of plants from a distance, so the demo now lets you zoom in on one leaf.",
+      "Model hanya menjawab saat keyakinannya minimal 85%, yaitu pada sekitar 75% foto. Rata-rata 85% jawabannya benar. Kelemahannya jelas: di foto Kupang, 45% daun sehat dikira bergejala, foto tanaman utuh membingungkannya, dan hama atau penyakit di luar empat gejala ini bisa ditebak keliru dengan yakin. Antraknosa masuk kelompok bercak karena fotonya belum cukup untuk dibedakan. Setelah itu model diuji lagi dengan 60 foto berlisensi terbuka dari iNaturalist, yang dilabeli dengan melihat fotonya, dibantu asisten AI, sebelum model dijalankan, bukan oleh ahli tanaman. Dari 30 tanaman sehat, tidak ada yang dituduh sakit, tetapi dari 30 yang sakit hanya 18 yang terdeteksi (60%). Banyak yang lolos adalah foto tanaman dari jauh, jadi di demo ini fotonya sekarang bisa diperbesar ke satu daun.",
     ),
     lesson: bi(
       "A score is only as good as its test. Asking where the photos came from taught me more than trying another architecture.",
       "Skor hanya sebaik cara mengujinya. Bertanya dari mana foto berasal mengajari saya lebih banyak daripada mencoba arsitektur lain.",
     ),
+    repo: "https://github.com/rahif123/chili-leaf-check",
     figures: [],
   },
   {

@@ -50,6 +50,13 @@ export const leaf = {
   ),
   drop: bi("Drop a photo here, or pick one of the examples.", "Seret foto ke sini, atau pilih salah satu contoh."),
   photo: bi("The photo being checked", "Foto yang diperiksa"),
+  zoom: bi("Zoom in", "Perbesar"),
+  move: bi("Move the photo frame", "Geser bingkai foto"),
+  moves: [bi("Move left", "Geser ke kiri"), bi("Move right", "Geser ke kanan"), bi("Move up", "Geser ke atas"), bi("Move down", "Geser ke bawah")],
+  frame: bi(
+    "Only what you see in this square is checked. Zoom in and drag until one leaf fills it.",
+    "Hanya yang terlihat di kotak ini yang diperiksa. Perbesar dan geser sampai satu daun memenuhi kotaknya.",
+  ),
   choose: bi("Choose a leaf photo", "Pilih foto daun"),
   camera: bi("Open the camera", "Buka kamera"),
   examples: bi("Try an example", "Coba dengan contoh"),
@@ -76,8 +83,8 @@ export const leaf = {
   noLeaf: [
     bi("No leaf in sight", "Daunnya tidak terlihat"),
     bi(
-      "This photo has almost no leaf colors. Move closer until one leaf fills the frame.",
-      "Hampir tidak ada warna daun di foto ini. Dekatkan kamera sampai satu daun mengisi bingkai.",
+      "This photo has almost no leaf colors. Zoom in or move closer until one leaf fills the square.",
+      "Hampir tidak ada warna daun di foto ini. Perbesar atau dekatkan kamera sampai satu daun memenuhi kotak.",
     ),
   ],
   failed: [
@@ -94,7 +101,7 @@ export const leaf = {
   unsure: bi("The model isn’t sure", "Model tidak yakin"),
   two: bi("It may show two symptoms: {a} and {b}.", "Mungkin ada dua gejala: {a} dan {b}."),
   either: bi("The two closest answers are {a} and {b}.", "Dua kemungkinan terdekat: {a} dan {b}."),
-  closer: bi("Try a closer photo of one leaf in even light.", "Coba foto satu daun dari lebih dekat dengan cahaya yang rata."),
+  closer: bi("Zoom in until one leaf fills the square, or take a closer photo in even light.", "Perbesar sampai satu daun memenuhi kotak, atau foto ulang dari lebih dekat dengan cahaya yang rata."),
   clear: bi("no symptoms", "tidak bergejala"),
   also: bi("It also shows {a}.", "Terlihat juga gejala {a}."),
   and: bi(" and ", " dan "),

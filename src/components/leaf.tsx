@@ -16,6 +16,7 @@ const LEAFY = 0.03;
 const N = 280;
 const GRID = 7;
 const BYTES = 23.31e6;
+const ZOOM = 5;
 const HOME = "/daun/";
 
 let ort: Ort | undefined;
@@ -190,17 +191,28 @@ export function LeafDemo({ lang: l }: { lang: Lang }) {
   const map = useRef<HTMLCanvasElement>(null);
   const turn = useRef(0);
   const last = useRef<Float32Array | null>(null);
+  const image = useRef<ImageBitmap | null>(null);
+  /** The square being checked: its center as a share of the photo, and how far it is zoomed in. */
+  const frame = useRef({ x: 0.5, y: 0.5, zoom: 1 });
+  const grip = useRef<{ x: number; y: number } | null>(null);
+  const wait = useRef(0);
+  const [zoom, setZoom] = useState(1);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const calls = turn;
     report = setPart;
     return () => {
       report = () => {};
       calls.current++;
+      clearTimeout(wait.current);
+      image.current?.close();
+      image.current = null;
     };
   }, []);
   const check = async (source: Blob | Promise<Blob>, from = -1) => {
     const me = ++turn.current;
     const stale = () => me !== turn.current;
+    clearTimeout(wait.current);
     setSample(from);
     setSearch("off");
     setNote("");
@@ -220,15 +232,62 @@ export function LeafDemo({ lang: l }: { lang: Lang }) {
       if (!stale()) setState("unreadable");
       return;
     }
-    const view = photo.current;
-    if (stale() || !view) return;
-    // The model sees the same middle square that appears on screen.
-    const s = Math.min(img.width, img.height);
-    const square = new OffscreenCanvas(s, s);
-    square.getContext("2d")!.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, s, s);
+    if (stale()) return img.close();
+    image.current?.close();
+    image.current = img;
+    frame.current = { x: 0.5, y: 0.5, zoom: 1 };
+    setZoom(1);
+    setLoaded(true);
+    draw();
+    await analyse();
+  };
+  /** Keeps the square inside the photo and returns it in photo pixels. */
+  const area = (img: ImageBitmap) => {
+    const f = frame.current;
+    const s = Math.max(1, Math.round(Math.min(img.width, img.height) / f.zoom));
+    const keep = (v: number, size: number) => Math.min(1 - s / size / 2, Math.max(s / size / 2, v));
+    f.x = keep(f.x, img.width);
+    f.y = keep(f.y, img.height);
+    return { s, x: Math.round(f.x * img.width - s / 2), y: Math.round(f.y * img.height - s / 2) };
+  };
+  const draw = () => {
+    const img = image.current, view = photo.current;
+    if (!img || !view) return;
+    const { s, x, y } = area(img);
     const g = view.getContext("2d")!;
     g.imageSmoothingQuality = "high";
-    g.drawImage(square, 0, 0, view.width, view.height);
+    g.clearRect(0, 0, view.width, view.height);
+    g.drawImage(img, x, y, s, s, 0, 0, view.width, view.height);
+  };
+  /** Shows the new square at once, and checks it when the hand has come to rest. */
+  const reframe = (change: Partial<{ x: number; y: number; zoom: number }>) => {
+    if (!image.current) return;
+    turn.current++;
+    Object.assign(frame.current, change);
+    setZoom(frame.current.zoom);
+    setSearch("off");
+    setNote("");
+    setState("busy");
+    draw();
+    clearTimeout(wait.current);
+    wait.current = window.setTimeout(analyse, 450);
+  };
+  /** Moves the square by a share of its own width. */
+  const pan = (dx: number, dy: number) => {
+    const img = image.current;
+    if (!img) return;
+    const { s } = area(img);
+    reframe({ x: frame.current.x + (dx * s) / img.width, y: frame.current.y + (dy * s) / img.height });
+  };
+  const analyse = async () => {
+    const img = image.current;
+    if (!img) return;
+    const me = ++turn.current;
+    const stale = () => me !== turn.current;
+    // The model sees the same square that appears on screen.
+    const { s, x, y } = area(img);
+    const square = new OffscreenCanvas(s, s);
+    square.getContext("2d")!.drawImage(img, x, y, s, s, 0, 0, s, s);
     const d = shrink(square);
     if (leafShare(d) < LEAFY) return setState("noLeaf");
     setState("busy");
@@ -330,10 +389,66 @@ export function LeafDemo({ lang: l }: { lang: Lang }) {
               if (f) check(f);
             }}
           >
-            <canvas ref={photo} width={560} height={560} role="img" aria-label={leaf.photo[l]} hidden={state === "idle"} />
+            <canvas
+              ref={photo}
+              width={560}
+              height={560}
+              role="img"
+              aria-label={leaf.photo[l]}
+              hidden={!loaded}
+              className={zoom > 1 ? "is-zoomed" : ""}
+              onPointerDown={(e) => {
+                if (zoom === 1 && e.pointerType !== "mouse") return;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                grip.current = { x: e.clientX, y: e.clientY };
+              }}
+              onPointerMove={(e) => {
+                const from = grip.current;
+                if (!from) return;
+                const wide = e.currentTarget.clientWidth;
+                const dx = (from.x - e.clientX) / wide, dy = (from.y - e.clientY) / wide;
+                if (Math.hypot(dx, dy) < 0.008) return;
+                grip.current = { x: e.clientX, y: e.clientY };
+                pan(dx, dy);
+              }}
+              onPointerUp={() => (grip.current = null)}
+              onPointerCancel={() => (grip.current = null)}
+            />
             <canvas ref={map} width={GRID} height={GRID} aria-hidden="true" hidden={search === "off" || search === "stopped"} />
-            {state === "idle" && <p>{leaf.drop[l]}</p>}
+            {!loaded && <p>{leaf.drop[l]}</p>}
           </div>
+          {loaded && (
+            <div className="leaf-frame">
+              <label>
+                <span>{leaf.zoom[l]}</span>
+                <input
+                  type="range"
+                  min={1}
+                  max={ZOOM}
+                  step={0.1}
+                  value={zoom}
+                  aria-valuetext={zoom.toFixed(1) + "×"}
+                  onChange={(e) => reframe({ zoom: Number(e.target.value) })}
+                />
+              </label>
+              <div role="group" aria-label={leaf.move[l]}>
+                {([[-1, 0], [1, 0], [0, -1], [0, 1]] as const).map(([dx, dy], i) => (
+                  <button
+                    type="button"
+                    key={i}
+                    aria-label={leaf.moves[i][l]}
+                    disabled={zoom === 1}
+                    onClick={() => pan(dx / 5, dy / 5)}
+                  >
+                    <svg viewBox="0 0 12 12" aria-hidden="true" style={{ rotate: [180, 0, 270, 90][i] + "deg" }}>
+                      <path d="M4 1h2v2h2v2h2v2H8v2H6v2H4z" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
+              <p className="hint">{leaf.frame[l]}</p>
+            </div>
+          )}
           <div className="actions">
             {input(leaf.choose, false)}
             {input(leaf.camera, true)}

@@ -1,0 +1,157 @@
+{
+ "suara": "AivisSpeech: 花音",
+ "kalimat": [
+  {
+   "apa": "sapa_dunia",
+   "ja": "ここ、わたしの世界。……見るだけなら、いいわよ。",
+   "id": "Ini duniaku. ...Kalau cuma lihat-lihat, boleh.",
+   "en": "This is my world. ...You can look, I guess.",
+   "raut": "senyum",
+   "berkas": "d_sapa_dunia1.mp3"
+  },
+  {
+   "apa": "cangkir",
+   "ja": "カップの中にお庭があったら、かわいくない？",
+   "id": "Taman di dalam cangkir... lucu, kan?",
+   "en": "A garden inside a teacup... cute, right?",
+   "raut": "suka",
+   "berkas": "d_cangkir1.mp3"
+  },
+  {
+   "apa": "bangku",
+   "ja": "座るところ、作ってあげる。……わたしが座りたいだけだから。",
+   "id": "Kubuatin tempat duduk. ...Aku yang mau duduk, kok.",
+   "en": "I'll make a place to sit. ...Only because I want to sit.",
+   "raut": "malu",
+   "berkas": "d_bangku1.mp3"
+  },
+  {
+   "apa": "lampu",
+   "ja": "夕方に本を読むなら、明かりがいるでしょ。",
+   "id": "Kalau mau baca sore-sore, butuh lampu, kan.",
+   "en": "You need a light if you're going to read in the evening.",
+   "raut": "netral",
+   "berkas": "d_lampu1.mp3"
+  },
+  {
+   "apa": "jemuran",
+   "ja": "雨のせいで、洗濯物が乾かないのよ。",
+   "id": "Gara-gara hujan, cucianku nggak kering-kering.",
+   "en": "My laundry won't dry because of all this rain.",
+   "raut": "cemberut",
+   "berkas": "d_jemuran1.mp3"
+  },
+  {
+   "apa": "bunga",
+   "ja": "わたしより背の高いお花、植えてやるんだから。",
+   "id": "Aku mau menanam bunga yang lebih tinggi dariku.",
+   "en": "I'm going to plant flowers taller than me.",
+   "raut": "jahil",
+   "berkas": "d_bunga1.mp3"
+  },
+  {
+   "apa": "jadi",
+   "ja": "できた！……まあまあ、でしょ？",
+   "id": "Jadi! ...Lumayan, kan?",
+   "en": "Done! ...Not bad, right?",
+   "raut": "bangga",
+   "berkas": "d_jadi1.mp3"
+  },
+  {
+   "apa": "jadi",
+   "ja": "ほら、完成。ほめてもいいわよ。",
+   "id": "Nih, selesai. Boleh dipuji, kok.",
+   "en": "There, finished. You may praise me.",
+   "raut": "bangga",
+   "berkas": "d_jadi2.mp3"
+  },
+  {
+   "apa": "jadi",
+   "ja": "ふふん、上手にかけた。",
+   "id": "Hehe, gambarnya bagus.",
+   "en": "Heh, I drew that well.",
+   "raut": "senyum",
+   "berkas": "d_jadi3.mp3"
+  },
+  {
+   "apa": "hapus",
+   "ja": "えっ、消しちゃうの？……いいわよ、また作るから。",
+   "id": "Eh, dihapus? ...Ya udah, nanti kubuat lagi.",
+   "en": "Huh, you're erasing them? ...Fine, I'll make more.",
+   "raut": "kaget",
+   "berkas": "d_hapus1.mp3"
+  },
+  {
+   "apa": "buatan",
+   "ja": "それ、わたしが作ったの。……すごいでしょ。",
+   "id": "Itu buatanku. ...Keren, kan?",
+   "en": "I made that. ...Impressive, right?",
+   "raut": "bangga",
+   "berkas": "d_buatan1.mp3"
+  },
+  {
+   "apa": "ditunjuk",
+   "ja": "ん？そこに、何かあるの？",
+   "id": "Hm? Ada apa di situ?",
+   "en": "Hm? Is something there?",
+   "raut": "penasaran",
+   "berkas": "d_ditunjuk1.mp3"
+  },
+  {
+   "apa": "ditunjuk",
+   "ja": "どこ？何も見えないけど。",
+   "id": "Mana? Nggak kelihatan apa-apa.",
+   "en": "Where? I don't see anything.",
+   "raut": "penasaran",
+   "berkas": "d_ditunjuk2.mp3"
+  },
+  {
+   "apa": "hujan",
+   "ja": "えっ、雨！？ぬれちゃう！",
+   "id": "Eh, hujan?! Nanti basah!",
+   "en": "Huh, rain?! I'll get wet!",
+   "raut": "panik",
+   "berkas": "d_hujan1.mp3"
+  },
+  {
+   "apa": "pelangi",
+   "ja": "見て、虹！……べ、別に、はしゃいでないから。",
+   "id": "Lihat, pelangi! ...A-aku nggak heboh, ya.",
+   "en": "Look, a rainbow! ...I-I'm not excited or anything.",
+   "raut": "kagum",
+   "berkas": "d_pelangi1.mp3"
+  },
+  {
+   "apa": "ikan",
+   "ja": "今、魚がはねた！",
+   "id": "Barusan ikannya lompat!",
+   "en": "A fish just jumped!",
+   "raut": "kagum",
+   "berkas": "d_ikan1.mp3"
+  },
+  {
+   "apa": "kupu",
+   "ja": "しーっ。ちょうちょが、とまってるの。",
+   "id": "Ssst. Ada kupu-kupu hinggap.",
+   "en": "Shh. A butterfly landed on me.",
+   "raut": "suka",
+   "berkas": "d_kupu1.mp3"
+  },
+  {
+   "apa": "ketahuan",
+   "ja": "ね、寝てないわよ！",
+   "id": "A-aku nggak tidur, ya!",
+   "en": "I-I wasn't sleeping!",
+   "raut": "malu",
+   "berkas": "d_ketahuan1.mp3"
+  },
+  {
+   "apa": "malam",
+   "ja": "もう夜？……ちょっと、眠いかも。",
+   "id": "Sudah malam? ...Agak ngantuk, nih.",
+   "en": "Night already? ...I'm a little sleepy.",
+   "raut": "ngantuk",
+   "berkas": "d_malam1.mp3"
+  }
+ ]
+}

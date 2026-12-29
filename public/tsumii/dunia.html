@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tsumii · dunianya</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%235b459c'/><circle cx='12' cy='11' r='3' fill='%23fff'/></svg>">
+<style>
+  :root { --tinta: #2a2430; --krem: #fffefa; --tangan: "Segoe Print", "Comic Sans MS", "Chalkboard SE", cursive; --ungu: #625c97; --toska: #2f7f7a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f5f4ee; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--tinta); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #balon { position: fixed; left: 0; top: 0; max-width: min(300px, 74vw); padding: 10px 16px 11px; background: var(--krem); border: 2.5px solid var(--tinta); border-radius: 24px 21px 26px 20px / 21px 26px 20px 24px; font-family: var(--tangan); font-size: 16px; line-height: 1.45; opacity: 0; transition: opacity .18s; pointer-events: none; will-change: transform; }
+  #balon.ada { opacity: 1; }
+  #balon::before, #balon::after { content: ""; position: absolute; left: 50%; border: solid transparent; border-bottom-width: 0; }
+  #balon::before { bottom: -14px; margin-left: -10px; border-width: 14px 10px 0; border-top-color: var(--tinta); }
+  #balon::after { bottom: -9px; margin-left: -7px; border-width: 10px 7px 0; border-top-color: var(--krem); }
+  #asli { display: block; font-family: "UD Digi Kyokasho N-R", "Yu Gothic UI", "Segoe UI", sans-serif; font-size: 13px; color: var(--ungu); }
+  #asli:empty { display: none; }
+  form { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(460px, calc(100vw - 32px)); }
+  label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #teks { width: 100%; font-family: var(--tangan); font-size: 15px; padding: 10px 18px; color: var(--tinta); background: rgb(255 254 250 / .94); border: 2.5px solid var(--tinta); border-radius: 18px 14px 20px 15px / 15px 20px 14px 18px; outline: none; }
+  #teks::placeholder { color: #6d6672; opacity: 1; }
+  #teks:focus { box-shadow: 0 0 0 3px var(--toska); }
+  #tombol { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 20px); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  #tombol button { min-height: 44px; font-family: var(--tangan); font-size: 15px; padding: 6px 16px; color: var(--tinta); background: rgb(255 254 250 / .94); border: 2.5px solid var(--tinta); border-radius: 18px 14px 20px 15px / 15px 20px 14px 18px; cursor: pointer; }
+  #tombol button:hover { background: #ece8f7; }
+  #tombol button:focus-visible { outline: 3px solid var(--toska); outline-offset: 2px; }
+  #tombol button[aria-disabled="true"] { color: #6d6672; border-style: dashed; cursor: default; background: rgb(255 254 250 / .94); }
+  #kata { position: fixed; left: 50%; top: 26px; transform: translateX(-50%); max-width: min(560px, calc(100vw - 40px)); padding: 7px 18px; background: rgb(255 254 250 / .9); border-radius: 6px; font-family: var(--tangan); font-size: 15px; text-align: center; opacity: 0; transition: opacity .6s; pointer-events: none; }
+  #kata.ada { opacity: 1; transition-duration: .15s; }
+  #kabar { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--krem); border: 2.5px solid var(--tinta); border-radius: 18px 14px 20px 15px / 15px 20px 14px 18px; padding: 14px 20px; max-width: 340px; text-align: center; line-height: 1.45; }
+  #kabar[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { #balon, #kata { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="kanvas" tabindex="-1" aria-label="Dunia Tsumii. Seret untuk memutar pandangan, klik tanah untuk menunjukkan sesuatu, klik Tsumii untuk mencoleknya."></canvas>
+<p id="kata" aria-hidden="true"></p>
+<div id="balon" role="status"><span id="asli" lang="ja"></span><span id="ucapan"></span></div>
+<form id="kirim" autocomplete="off"><label for="teks">Tulis ke Tsumii</label><input id="teks" maxlength="1000" placeholder="Tulis ke Tsumii"></form>
+<div id="kabar">Membangunkan dunianya…</div>
+<script>
+  // Kalau browsernya tidak bisa menampilkan 3D, katakan, jangan biarkan menunggu.
+  if (/[?&]lang=en\b/.test(location.search)) document.getElementById("kabar").textContent = "Waking up her world…";
+  for (const j of ["error", "unhandledrejection"]) addEventListener(j, () => { if (window.__dunia) return; const k = document.getElementById("kabar"); k.hidden = false; k.textContent = /[?&]lang=en\b/.test(location.search) ? "Her world couldn’t open in this browser. WebGL may be turned off." : "Dunianya tidak bisa dibuka di browser ini. Mungkin WebGL-nya dimatikan."; }, true);
+</script>
+<script type="module" src="dunia/dunia.js"></script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { bi, type Lang } from "../content/portfolio";
 
@@ -34,6 +35,67 @@ export function TsumiiVideo({ lang: l }: { lang: Lang }) {
         aria-label={text.video[l]}
       />
       <p className="hint">{text.note[l]}</p>
+    </section>
+  );
+}
+
+const world = {
+  heading: bi("Visit her world", "Mampir ke dunianya"),
+  intro: bi(
+    "In the app, Tsumii can leave the desktop and go home to a small 3D world, which she fills with things she draws herself. This is that world. Ask her to build something, then watch her pick a spot and draw it.",
+    "Di aplikasinya, Tsumii bisa meninggalkan desktop dan pulang ke dunia 3D kecil yang dia isi dengan gambarnya sendiri. Inilah dunianya. Minta dia membangun sesuatu, lalu lihat dia memilih tempat dan menggambarnya.",
+  ),
+  start: bi("Enter her world", "Masuk ke dunianya"),
+  size: bi("Downloads about 1.7 MB. Everything runs on your device.", "Mengunduh sekitar 1,7 MB. Semuanya berjalan di perangkatmu."),
+  poster: bi(
+    "Tsumii as a small 3D character with purple hair, standing between a teacup with a garden inside and a bed of tall flowers she drew",
+    "Tsumii sebagai karakter 3D kecil berambut ungu, berdiri di antara cangkir berisi taman dan petak bunga tinggi buatannya",
+  ),
+  frame: bi("Tsumii’s 3D world", "Dunia 3D Tsumii"),
+  how: bi(
+    "Drag to look around. Click her to poke her, hold to pet her, or click the ground to make her curious.",
+    "Seret untuk melihat sekeliling. Klik Tsumii untuk mencoleknya, tahan untuk mengelus, atau klik tanah supaya dia penasaran.",
+  ),
+  full: bi("Open in a new tab", "Buka di tab baru"),
+  note: bi(
+    "In the app, Claude invents each building as she wants it. There is no Claude on this page, so she draws five designs Claude made earlier, in a fixed order, and speaks recorded lines. Voice: AivisSpeech 花音.",
+    "Di aplikasinya, Claude mengarang tiap bangunan saat dia menginginkannya. Di halaman ini tidak ada Claude, jadi dia menggambar lima rancangan yang sudah dibuat Claude sebelumnya, dengan urutan tetap, dan berbicara lewat rekaman. Suara: AivisSpeech 花音.",
+  ),
+};
+/** Her 3D world, a copy of web/dunia.html in her repository. It loads on request because it is large. */
+export function TsumiiWorld({ lang: l }: { lang: Lang }) {
+  const [on, setOn] = useState(false);
+  const page = "/tsumii/dunia.html?demo&lang=" + l;
+  return (
+    <section className="leaf-demo tsumii-world" id="world" aria-labelledby="world-title">
+      <h2 id="world-title">{world.heading[l]}</h2>
+      <p>{world.intro[l]}</p>
+      {on ? (
+        <>
+          <iframe
+            className="tsumii-frame"
+            src={page}
+            title={world.frame[l]}
+            allow="autoplay"
+            onLoad={(e) => e.currentTarget.focus({ preventScroll: true })}
+          />
+          <p>{world.how[l]}</p>
+          <p className="hint">
+            {world.note[l]}{" "}
+            <a href={page} target="_blank" rel="noopener">
+              {world.full[l]}
+            </a>
+          </p>
+        </>
+      ) : (
+        <div className="cats-poster">
+          <Image src="/tsumii/dunia-poster.webp" width={1160} height={652} alt={world.poster[l]} />
+          <button type="button" className="btn primary" onClick={() => setOn(true)}>
+            {world.start[l]}
+          </button>
+          <p className="hint">{world.size[l]}</p>
+        </div>
+      )}
     </section>
   );
 }
@@ -121,9 +183,11 @@ export function TsumiiPlay({ lang: l }: { lang: Lang }) {
     if (!el) return;
     // She comes out by herself the first time the section is seen, unless the visitor asked for less motion.
     let first = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let seen = 0;
     const watch = new IntersectionObserver(
       ([e]) => {
         setInView(e.isIntersecting);
+        seen = e.intersectionRatio;
         if (e.intersectionRatio > 0.35 && first) {
           first = false;
           latest.current();
@@ -132,11 +196,20 @@ export function TsumiiPlay({ lang: l }: { lang: Lang }) {
       { threshold: [0, 0.35, 0.4] },
     );
     watch.observe(el);
-    const ballCheck = setInterval(() => setBall(!!chibi.current?.adaBola()), 500);
+    const check = setInterval(() => {
+      setBall(!!chibi.current?.adaBola());
+      // While the visitor is in her 3D world she goes home, so she never stands on its buttons. She comes back with this section.
+      const world = document.querySelector(".tsumii-frame")?.getBoundingClientRect();
+      if (!chibi.current || !world || seen > 0.35) return;
+      const shown = Math.min(world.bottom, innerHeight) - Math.max(world.top, 0);
+      if (shown < world.height * 0.7) return;
+      chibi.current.pulang();
+      first = true;
+    }, 500);
     return () => {
       gone.current = true;
       watch.disconnect();
-      clearInterval(ballCheck);
+      clearInterval(check);
       chibi.current?.pulang();
     };
   }, []);

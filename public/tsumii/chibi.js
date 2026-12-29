@@ -18,7 +18,10 @@ const LAMA_KEGIATAN = [25, 60];
 const BUJUR = { sembunyi: -175, intip: -8, keluar: 165 };
 const LINTANG = { sembunyi: -(TINGGI + 25), intip: -150, keluar: 0 };
 const GENGGAM = 205, PUDAR = 1500, PUSING = 3.4, NGAMBEK = 7;
-const RAUT = ["netral", "kesal", "malu", "senyum", "tertawa", "kaget", "khawatir", "ngantuk"];
+const RUMPUN = { suka: "senyum", jahil: "senyum", bangga: "senyum", cemberut: "kesal", kagum: "kaget", penasaran: "netral", bosan: "netral", sinis: "kesal", sedih: "khawatir", panik: "kaget", kedip: "senyum", melet: "kesal", bengong: "netral", lega: "senyum" };      // raut turunan -> raut dasarnya, sama dengan ekspresi.json
+const RAUT = ["netral", "kesal", "malu", "senyum", "tertawa", "kaget", "khawatir", "ngantuk", ...Object.keys(RUMPUN)];
+const TERPEJAM = ["tertawa", "elus", "pusing", "bangga", "melet", "lega"];
+const SANTAI = { buku: ["penasaran", null, "kagum", null], teh: ["lega", null, "suka"], musik: ["suka", "senyum", "lega"], boneka: ["suka", "jahil", "senyum"], biasa: [null, null, "penasaran", null, "bengong", null, "jahil", null, "bosan"] };
 
 export const acakBiasa = {
   random: Math.random,
@@ -243,9 +246,10 @@ export class GerakChibi {
   ekspresi(nama, lakukan = false) {
     this.nama = RAUT.includes(nama) ? nama : "netral";
     if (!lakukan) return;
-    if (this.nama === "kesal") this.hentak = this.t;
-    else if (["senyum", "tertawa", "kaget"].includes(this.nama)) this.lompat();
-    else if (this.nama === "malu") this.balik = this.t;
+    const dasar = RUMPUN[this.nama] ?? this.nama;
+    if (this.nama === "malu" || this.nama === "sinis") this.balik = this.t;
+    else if (dasar === "kesal") this.hentak = this.t;
+    else if (["senyum", "tertawa", "kaget"].includes(dasar) && this.nama !== "lega") this.lompat();
   }
 
   lompat(laju = 600) {
@@ -516,8 +520,9 @@ export class GerakChibi {
       kaki = [h, -h].map((q) => [24 * max(0, q), 50 * max(0, q)]);
       lengan = [34 + 6 * h, 34 - 6 * h];
     } else if (this.diUdara) [kaki, lengan] = [[[14, 34], [-10, 20]], [70, 70]];
-    else if (this.nama === "kesal") lengan = [30, 30];
-    else if ((this.nama === "tertawa" || this.nama === "senyum") && this.sibuk) lengan = [26 + 12 * sin(t * 9), 26 + 12 * sin(t * 9)];
+    else if (["kesal", "cemberut", "bangga"].includes(this.nama)) lengan = [30, 30];
+    else if (this.nama === "panik") lengan = [62 + 26 * sin(t * 17), 62 - 26 * sin(t * 17)];
+    else if (["tertawa", "senyum", "suka", "kagum"].includes(this.nama) && this.sibuk) lengan = [26 + 12 * sin(t * 9), 26 + 12 * sin(t * 9)];
     kaki = kaki.map((q) => q.map(rad));
     if (this.pusing > t && k !== "diseret") {
       oleng = 7 * sin(t * 4.2);
@@ -547,6 +552,11 @@ export class GerakChibi {
     if (raut === "netral" && !this.sibuk) {
       if (this.hati < -.35) raut = "kesal";
       else if (this.hati > .35 || this.bola || this.kegiatan === "musik" || this.kegiatan === "boneka") raut = "senyum";
+      if (k === "intip") raut = "jahil";
+      else if (raut !== "kesal" && !this.bola && !this.mauTidur) {
+        const daftar = SANTAI[this.kegiatan] ?? SANTAI.biasa;
+        raut = daftar[Math.floor(t / 5) % daftar.length] ?? raut;
+      }
     }
     let klip = null, genggam = [];
     if (k === "intip") {
@@ -750,8 +760,8 @@ class Kanvas {
     B("wajah", leher);
     const [lx, ly] = d.lihat, dx = depan + lx, { raut, pejam } = d;
     let nama, y, sy;
-    if (pejam > .55 && !["tertawa", "elus", "pusing"].includes(raut)) [nama, y, sy] = ["muka_tutup", -60 + ly, 1];
-    else [nama, y, sy] = [`muka_${raut}`, -60 + ly + 5 * pejam, raut === "elus" || raut === "pusing" ? 1 : 1 - .5 * pejam];
+    if (pejam > .55 && !TERPEJAM.includes(raut)) [nama, y, sy] = ["muka_tutup", -60 + ly, 1];
+    else [nama, y, sy] = [`muka_${raut}`, -60 + ly + 5 * pejam, raut !== "tertawa" && TERPEJAM.includes(raut) ? 1 : 1 - .5 * pejam];
     B(nama, kali(leher, taruh(dx, y, 0, 1, sy)), { muka: [dx, y, sy] });
     if (d.mulut > .08) B("mulut_buka", kali(leher, taruh(dx * 1.15, -32 + ly, 0, .7 + .3 * d.mulut, .35 + .75 * d.mulut)));
     else B(d.tidur ? "mulut_tidur" : `mulut_${raut}`, kali(leher, taruh(dx * 1.15, -32 + ly)));

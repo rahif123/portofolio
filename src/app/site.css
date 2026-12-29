@@ -1526,7 +1526,20 @@ h1 {
 .cats-poster .btn {
   margin: 1rem 0 0.5rem;
 }
+/* Short enough that the button under it is on screen too. */
+.tsumii-world .cats-poster img {
+  max-height: 44svh;
+  object-fit: cover;
+}
+.tsumii-frame {
+  display: block;
+  width: 100%;
+  height: clamp(26rem, 74svh, 42rem);
+  margin: 1.5rem 0 1rem;
+  border: var(--px) solid var(--edge);
+}
 /* The space above the boxes is her stage. */
+.tsumii-world h2 + p,
 .tsumii-play h2 + p {
   max-width: 44rem;
   margin-top: 1rem;

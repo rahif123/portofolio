@@ -155,8 +155,12 @@ export const projects: Project[] = [
         "Awalnya dia canggung dan sopan, lalu makin akrab lewat empat tahap. Kode menghitung hari yang sungguh kami lewati bersama, dengan jatah harian, jadi tahap terakhir butuh paling sedikit 15 hari dan tidak bisa dikebut. Setiap tahap mengubah cara bicaranya, rekaman yang dia pakai, dan geraknya. Menjelaskan tahapnya kepada Claude ternyata tidak cukup, karena jawabannya terus kembali ke penyangkalan yang sama. Jawabannya baru berbeda setelah tiap tahap punya dua contoh kalimat sendiri. Claude juga jarang mencatat lelucon kami atas kemauannya sendiri: 2 dari 15 kejadian lucu, lalu 13 dari 15 setelah programnya memberi tahu kapan saya tertawa.",
       ),
       bi(
-        "The version on this page is the desktop one rewritten in JavaScript. A test feeds both the same random numbers and the same events, then compares every pose, so the two can’t drift apart without me noticing.",
-        "Versi di halaman ini adalah versi desktop yang ditulis ulang dengan JavaScript. Sebuah uji memberi keduanya angka acak dan kejadian yang sama, lalu membandingkan setiap posenya, jadi keduanya tidak bisa berbeda tanpa ketahuan.",
+        "She also has a 3D world, and she decides what gets built there. When her simulated curiosity grows strong enough, Claude invents something she might want and a reason for it, such as a horn for listening to the rain. The answer is only a list of simple shapes, never code. My program checks the sizes, looks for parts that float, and sends faulty designs back. Then she finds free ground, walks there, and draws the thing piece by piece. The wish is a simulation, and I don’t claim she feels it.",
+        "Dia juga punya dunia 3D, dan dia yang menentukan apa yang dibangun di sana. Saat rasa penasarannya, yang merupakan simulasi, sudah cukup besar, Claude mengarang sesuatu yang mungkin dia inginkan beserta alasannya, misalnya corong untuk mendengarkan hujan. Jawabannya hanya daftar bentuk sederhana, tidak pernah kode. Program saya memeriksa ukurannya, mencari bagian yang melayang, dan mengembalikan rancangan yang keliru. Lalu dia mencari lahan kosong, berjalan ke sana, dan menggambarnya bagian demi bagian. Keinginannya adalah simulasi, dan saya tidak mengklaim dia merasakannya.",
+      ),
+      bi(
+        "The small version on this page is the desktop one rewritten in JavaScript. A test feeds both the same random numbers and the same events, then compares every pose, so the two can’t drift apart without me noticing.",
+        "Versi kecil di halaman ini adalah versi desktop yang ditulis ulang dengan JavaScript. Sebuah uji memberi keduanya angka acak dan kejadian yang sama, lalu membandingkan setiap posenya, jadi keduanya tidak bisa berbeda tanpa ketahuan.",
       ),
     ],
     publicScore: null,

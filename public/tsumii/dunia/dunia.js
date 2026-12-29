@@ -24,7 +24,7 @@ const gl = new T.WebGLRenderer({ canvas: $("kanvas"), antialias: true, powerPref
 gl.setPixelRatio(min(1.5, devicePixelRatio)); skala.value = gl.getPixelRatio(); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.outputColorSpace = T.SRGBColorSpace;
 const adegan = new T.Scene(), kamera = new T.PerspectiveCamera(33, 1, .1, 160), d = new Laku(), tempat = new Tempat(adegan), tubuh = await buatTubuh();
 adegan.add(tubuh.akar, tubuh.bayang);
-function ukur() { gl.setSize(innerWidth, innerHeight, false); kamera.aspect = innerWidth / innerHeight; kamera.fov = innerWidth < innerHeight ? 42 : 33; kamera.updateProjectionMatrix(); layar.value.set(innerWidth, innerHeight); }
+function ukur() { gl.setSize(innerWidth, innerHeight, false); kamera.aspect = innerWidth / innerHeight; kamera.fov = innerWidth < innerHeight ? 42 : 33; if (param.has("demo") && innerWidth <= 1040) kamera.setViewOffset(innerWidth, innerHeight, 0, 62, innerWidth, innerHeight); else kamera.clearViewOffset(); kamera.updateProjectionMatrix(); layar.value.set(innerWidth, innerHeight); }
 addEventListener("resize", ukur); ukur();
 let jamPaksa = param.has("jam") ? Number(param.get("jam")) : null, demo = null;
 const jam = () => jamPaksa ?? new Date().getHours(), sematan = param.has("demo") && window.parent !== window;        // sematan: di dalam halaman lain, yang harus tetap bisa digulir
@@ -50,7 +50,7 @@ function gambarBalon(dt) {
   if (balon.teks && d.t > balon.sampai) { balon.teks = ""; $("balon").classList.remove("ada"); }
   if (!balon.teks) return;
   if (balon.n < balon.teks.length) { balon.n = min(balon.teks.length, balon.n + dt * 27); $("ucapan").textContent = balon.teks.slice(0, Math.ceil(balon.n)); }
-  const p = tubuh.puncak.project(kamera), b = $("balon"), l = b.offsetWidth, t = b.offsetHeight, x = jepit((p.x + 1) / 2 * innerWidth - l / 2, 10, innerWidth - l - 10), y = jepit((1 - p.y) / 2 * innerHeight - t - 12, 10, innerHeight - t - 90);
+  const p = tubuh.puncak.project(kamera), b = $("balon"), l = b.offsetWidth, t = b.offsetHeight, x = jepit((p.x + 1) / 2 * innerWidth - l / 2, 10, innerWidth - l - 10), y = jepit((1 - p.y) / 2 * innerHeight - t - 12, 10, ($("tombol")?.offsetTop ?? innerHeight - 80) - t - 10);
   b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
 }
 

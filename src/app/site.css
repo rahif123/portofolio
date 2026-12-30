@@ -1540,6 +1540,7 @@ h1 {
 }
 /* The space above the boxes is her stage. */
 .tsumii-world h2 + p,
+.tsumii-mischief h2 ~ p:not(.hint),
 .tsumii-play h2 + p {
   max-width: 44rem;
   margin-top: 1rem;

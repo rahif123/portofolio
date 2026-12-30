@@ -22,7 +22,7 @@ import { LeafDemo, LeafResults, LeafSources } from "./leaf";
 import { Letter } from "./letter";
 import { Model } from "./model";
 import { Sky } from "./sky";
-import { TsumiiPlay, TsumiiVideo, TsumiiWorld } from "./tsumii";
+import { TsumiiMischief, TsumiiPlay, TsumiiVideo, TsumiiWorld } from "./tsumii";
 import { CatsDemo, CatsResults } from "./walkers";
 import { ChiliResults, Forecast, Patterns } from "./chili";
 import { DownloadIcon, SocialIcon } from "./icons";
@@ -281,6 +281,7 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
         {p.slug === TSUMII && (
           <>
             <TsumiiWorld lang={l} />
+            <TsumiiMischief lang={l} />
             <TsumiiPlay lang={l} />
             <TsumiiVideo lang={l} />
           </>

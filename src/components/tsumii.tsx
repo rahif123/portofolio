@@ -100,6 +100,48 @@ export function TsumiiWorld({ lang: l }: { lang: Lang }) {
   );
 }
 
+const mischief = {
+  heading: bi("She messes with what you build", "Dia mengusik buatanmu"),
+  intro: bi(
+    "In the app you can build in her world too, by drawing something or placing a ready-made piece. She keeps you company while you draw. Later, when her simulated mischief builds up, she may erase one of your things or carry it off to a spot she prefers.",
+    "Di aplikasinya, kamu juga bisa ikut membangun dunianya dengan menggambar sesuatu atau menaruh benda jadi. Dia menemani selagi kamu menggambar. Nanti, saat rasa jahilnya, yang merupakan simulasi, sudah menumpuk, dia bisa menghapus salah satu barangmu atau menggotongnya ke tempat yang dia suka.",
+  ),
+  how: bi(
+    "Nothing is gone for good. Click her while she’s at it and she stops, ask for a thing back and it returns to where it was, or lock it so she can’t touch it.",
+    "Tidak ada yang hilang selamanya. Klik dia selagi beraksi dan dia berhenti, minta barangnya kembali dan barang itu pulang ke tempat semula, atau kunci supaya tidak bisa dia sentuh.",
+  ),
+  video: bi(
+    "The user draws an orange cat in Tsumii’s 3D world and places a lamp and a house. Tsumii erases the lamp and pretends not to know, then brings it back when asked. She starts erasing the cat, gets clicked, and hides her face. The user locks the cat, so she calls them stingy, lifts the house over her head, and puts it down somewhere else.",
+    "Pengguna menggambar kucing oranye di dunia 3D Tsumii, lalu menaruh lampu dan rumah. Tsumii menghapus lampunya dan pura-pura tidak tahu, lalu mengembalikannya saat diminta. Dia mulai menghapus kucingnya, diklik, dan menutupi mukanya. Pengguna mengunci kucing itu, jadi dia menyebutnya pelit, mengangkat rumahnya di atas kepala, dan menaruhnya di tempat lain.",
+  ),
+  note: bi(
+    "82 seconds with sound, subtitles in Indonesian. Recorded from the app’s own world and code; a script moved the mouse, and the dialogue was written for the video. The world above doesn’t have this part. Voice: AivisSpeech 花音.",
+    "82 detik dengan suara dan subtitle bahasa Indonesia. Direkam dari dunia dan kode aplikasinya sendiri; mouse-nya digerakkan skrip, dan dialognya ditulis untuk video ini. Dunia di atas tidak punya bagian ini. Suara: AivisSpeech 花音.",
+  ),
+};
+/** A film of her erasing and moving things the user built, which only happens in the app. */
+export function TsumiiMischief({ lang: l }: { lang: Lang }) {
+  return (
+    <section className="leaf-demo tsumii-mischief" id="mischief" aria-labelledby="mischief-title">
+      <h2 id="mischief-title">{mischief.heading[l]}</h2>
+      <p>{mischief.intro[l]}</p>
+      <p>{mischief.how[l]}</p>
+      <video
+        className="tsumii-video"
+        src="/tsumii/jahil.mp4"
+        poster="/tsumii/jahil-poster.jpg"
+        width={1280}
+        height={720}
+        controls
+        playsInline
+        preload="none"
+        aria-label={mischief.video[l]}
+      />
+      <p className="hint">{mischief.note[l]}</p>
+    </section>
+  );
+}
+
 const play = {
   heading: bi("Play with her here", "Main dengannya di sini"),
   intro: bi(

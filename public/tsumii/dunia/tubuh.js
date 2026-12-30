@@ -22,9 +22,9 @@ function tambalanMuka(kepala) {
 const RAUT = {
   netral: { k: [.08, .08], m: "datar" }, senyum: { mata: "^", m: "kucing", rona: 1.2 }, kesal: { k: [.42, .1], m: "cemberut", rona: 1.1 }, malu: { k: [.2, .32], m: "gelombang", rona: 1.8, samping: 1 },
   kaget: { k: [.0, .0], besar: 1.1, m: "o" }, tertawa: { mata: "><", m: "lebar", rona: 1.2 }, khawatir: { k: [.04, .32], m: "cemberut", alis: [25, 11] }, ngantuk: { k: [.5, .52], m: "datar" }, elus: { mata: "u", m: "kucing", rona: 1.6 }, pusing: { mata: "@", m: "gelombang" },
-  suka: { k: [0, .04], besar: 1.06, kilau: "bulat", m: "tawa", rona: 1.8 }, jahil: { k: [.46, .3], m: "seringai", rona: 1.1, lirik: [7, 0], kiri: { alis: [14, 24] }, kanan: { k: [.36, .16], alis: [22, 34] } },
+  suka: { k: [0, .04], besar: 1.06, kilau: "bulat", m: "tawa", rona: 1.8 }, jahil: { k: [.42, .24], m: "seringai", rona: 1.1, lirik: [7, 0], kiri: { alis: [14, 24] }, kanan: { alis: [20, 31] } },
   bangga: { mata: "u", m: "puas", rona: 1.3, alis: [6, 20] }, cemberut: { k: [.34, .12], m: "manyun", rona: 2.1, gembung: 1, alis: [9, 19], lirik: [-8, 3] }, kagum: { k: [0, 0], besar: 1.12, kilau: "bintang", m: "wah", rona: 1.4 },
-  penasaran: { k: [.06, .06], m: "mungil", kiri: { k: [.24, .2], alis: [13, 17] }, kanan: { besar: 1.08, alis: [32, 30] } }, bosan: { k: [.56, .54], m: "garis", lirik: [9, 3], rona: .6 }, sinis: { k: [.5, .4], m: "miring", lirik: [-15, 1], alis: [10, 16], rona: .7 },
+  penasaran: { k: [.05, .05], besar: 1.04, m: "mungil", kiri: { alis: [17, 19] }, kanan: { alis: [27, 26] } }, bosan: { k: [.56, .54], m: "garis", lirik: [9, 3], rona: .6 }, sinis: { k: [.5, .4], m: "miring", lirik: [-15, 1], alis: [10, 16], rona: .7 },
   sedih: { k: [.06, .36], m: "gemetar", alis: [30, 12], kilau: "air", rona: 1.1 }, panik: { mata: "o", m: "kacau", alis: [32, 16], keringat: 1 }, kedip: { k: [.04, .04], m: "seringai", rona: 1.3, kanan: { mata: "^" } }, melet: { mata: "><", m: "lidah", rona: 1.2 },
   bengong: { mata: ".", m: "mungil", rona: .5 }, lega: { mata: "u", m: "lengkung", rona: 1.4, alis: [24, 18] },
 };

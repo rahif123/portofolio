@@ -7,6 +7,9 @@ const tgl = (t, o = { day: 'numeric', month: 'short' }) => new Date(t + 'T12:00:
 const selisih = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
 // Demo di web memakai foto contoh dan tidak punya server, jadi alamatnya bisa diganti dari luar.
 const DEMO = globalThis.BANGKIT_DEMO ?? null;
+// Versi HP menyimpan datanya sendiri dan bertanya lewat aplikasi Claude.
+const HP = globalThis.BANGKIT_HP ?? null;
+const SIMPAN = HP ? 'bangkit-hp' : 'bangkit';
 const alamatFoto = (f) => DEMO?.foto(f) ?? `foto/${f}`;
 const jamMenit = (m) => `${Math.floor(m / 60)} jam${m % 60 ? ` ${m % 60} menit` : ''}`;
 const LAWAN = { D: 'Golem batu', C: 'Ksatria besi', B: 'Naga rawa', A: 'Raja kabut', S: 'Bayanganmu sendiri' };
@@ -81,7 +84,7 @@ function kabari(teks) {
 
 const aura = new Aura($('#aura'));
 let cobaWujud = null;            // sedang melihat-lihat wujud lain; hilang kalau halaman dimuat ulang
-const wujudKini = () => cobaWujud ?? (K?.hukuman?.segel ? 'segel' : null) ?? (K?.wujud?.terbuka && localStorage.getItem('bangkit-wujud') !== 'biru' ? 'ungu' : 'biru');
+const wujudKini = () => cobaWujud ?? (K?.hukuman?.segel ? 'segel' : null) ?? (K?.wujud?.terbuka && localStorage.getItem(SIMPAN + '-wujud') !== 'biru' ? 'ungu' : 'biru');
 function pakaiWujud() {
   const w = wujudKini();
   document.documentElement.dataset.wujud = w;
@@ -91,8 +94,8 @@ function pakaiWujud() {
 
 /** Momen berubah wujud. Mengembalikan true kalau ditampilkan. */
 function cekWujud() {
-  if (!K.wujud.terbuka || localStorage.getItem('bangkit-wujud-dilihat')) return false;
-  localStorage.setItem('bangkit-wujud-dilihat', '1');
+  if (!K.wujud.terbuka || localStorage.getItem(SIMPAN + '-wujud-dilihat')) return false;
+  localStorage.setItem(SIMPAN + '-wujud-dilihat', '1');
   document.body.append($('#kabar'));
   const d = $('#naik');
   d.className = 'wujud';
@@ -109,7 +112,7 @@ function cekWujud() {
 }
 
 function cekNaik() {
-  const kunci = 'bangkit-level', kini = `${K.level.level}|${K.rank.huruf}`;
+  const kunci = SIMPAN + '-level', kini = `${K.level.level}|${K.rank.huruf}`;
   const lama = localStorage.getItem(kunci);
   localStorage.setItem(kunci, kini);
   if (cekWujud() || !lama) return;
@@ -196,6 +199,8 @@ function halStatus() {
 
   ${bagianWujud()}
 
+  ${bagianData()}
+
   <section><button class="tombol sunyi penuh" data-a="ubah-profil">Ubah profil dan jadwal</button></section>`;
 }
 
@@ -214,6 +219,14 @@ function radar() {
     return i === 0 ? `<text x="${x}" y="${y}" text-anchor="middle">${nama} <tspan class="nilai">${K.atribut[k]}</tspan></text>`
       : `<text class="nilai" x="${x}" y="${atas}" text-anchor="${arah}">${K.atribut[k]}</text><text x="${x}" y="${atas + 16}" text-anchor="${arah}">${nama}</text>`;
   }).join('')}</svg>`;
+}
+
+function bagianData() {
+  if (!HP) return '';
+  const umur = K.cadangan ? selisih(K.cadangan, K.hari) : null;
+  return `<section><h2>Data di HP ini</h2>
+    <p class="${umur === null || umur > 14 ? 'awas' : 'redup'}">${umur === null ? 'Belum pernah dicadangkan. Kalau HP hilang atau data Chrome dihapus, progresmu ikut hilang.' : umur > 14 ? `Cadangan terakhir ${umur} hari yang lalu. Simpan yang baru.` : `Cadangan terakhir ${umur ? `${umur} hari yang lalu` : 'hari ini'}.`}</p>
+    <div class="deret" style="margin-top:14px">${HP.bisaDipasang ? '<button class="tombol utama" style="flex-basis:100%" data-a="pasang">Pasang di layar utama</button>' : ''}<button class="tombol sunyi" data-a="cadangkan">Simpan cadangan</button><button class="tombol sunyi" data-a="pulihkan">Pulihkan dari cadangan</button></div></section>`;
 }
 
 function bagianWujud() {
@@ -323,7 +336,7 @@ function halMakan() {
       ${DEMO ? '' : '<button class="tombol sunyi" data-a="foto-makan" data-dari="galeri">Pilih dari galeri</button><button class="tombol sunyi" data-a="tulis-makan">Tulis saja</button>'}</div>
   </section>
 
-  <section><h2>Sudah dimakan</h2>${K.makan.length ? `<ul class="daftar">${K.makan.map(barisMakan).join('')}</ul>` : '<p class="redup">Belum ada catatan. Foto makananmu sebelum dimakan, lalu kalorinya dihitung sendiri.</p>'}</section>
+  <section><h2>Sudah dimakan</h2>${K.makan.length ? `<ul class="daftar">${K.makan.map(barisMakan).join('')}</ul>` : `<p class="redup">Belum ada catatan. Foto makananmu sebelum dimakan, lalu ${HP ? 'tanyakan kalorinya ke Claude' : 'kalorinya dihitung sendiri'}.</p>`}</section>
 
   ${K.sering.length ? `<section><h2>Makan lagi</h2><div class="chip">${K.sering.map((s) => `<button data-a="makan-lagi" data-id="${s.id}">${esc(s.judul)} <span class="redup">${n(s.kkal)}</span></button>`).join('')}</div></section>` : ''}
 
@@ -335,6 +348,7 @@ function barisMakan(m) {
   // span pertama dipakai CSS sebagai kolom judul, jadi gambar pengganti memakai div
   const kiri = gambarnya.replace('<span class="kotak"', '<div class="kotak kecil"').replace('Teks</span>', 'Teks</div>');
   const ket = m.status === 'membaca' ? '<small class="membaca">Sedang menghitung kalorinya</small>'
+    : m.status === 'menunggu' ? '<small class="awas">Belum dihitung. Ketuk untuk bertanya ke Claude.</small>'
     : m.status === 'gagal' ? '<small class="awas">Belum terbaca. Ketuk untuk memperbaiki.</small>'
       : `<small>${WAKTU[m.jenis]}, ${m.jam}</small>`;
   return `<li><button class="baris" data-a="buka-makan" data-id="${m.id}" data-f="makan-${m.id}">${kiri}<span>${esc(m.judul)}${ket}</span><b>${m.status === 'jadi' ? n(m.jumlah.kkal) : ''}</b></button></li>`;
@@ -375,7 +389,7 @@ function halTubuh() {
   </section>
   ${bandingFoto()}
   ${K.cek.length ? `<section><h2>Riwayat</h2><ul class="daftar">${[...K.cek].reverse().map((c, i) => `<li>
-    <button class="baris" data-a="buka-cek" data-id="${c.id}" data-f="cek-${c.id}" aria-expanded="${bukaCek(c, i)}"><span>${tgl(c.tanggal, { weekday: 'long', day: 'numeric', month: 'long' })}<small>${c.status === 'membaca' ? '<span class="membaca">Foto sedang dibandingkan</span>' : c.pinggang ? `Pinggang ${n(c.pinggang, 1)} cm` : c.status === 'tanpa_foto' ? 'Tanpa foto' : 'Dengan foto'}</small></span><b>${n(c.kg, 1)} kg</b></button>
+    <button class="baris" data-a="buka-cek" data-id="${c.id}" data-f="cek-${c.id}" aria-expanded="${bukaCek(c, i)}"><span>${tgl(c.tanggal, { weekday: 'long', day: 'numeric', month: 'long' })}<small>${c.status === 'membaca' ? '<span class="membaca">Foto sedang dibandingkan</span>' : c.status === 'menunggu' ? '<span class="awas">Fotonya belum dibandingkan</span>' : c.pinggang ? `Pinggang ${n(c.pinggang, 1)} cm` : c.status === 'tanpa_foto' ? 'Tanpa foto' : 'Dengan foto'}</small></span><b>${n(c.kg, 1)} kg</b></button>
     ${bukaCek(c, i) ? isiCek(c) : ''}</li>`).join('')}</ul></section>` : ''}`;
 }
 const bukaCek = (c, i) => (cekDibuka === null ? i === 0 : cekDibuka === c.id);
@@ -385,6 +399,7 @@ function isiCek(c) {
   const STATUS = { berubah: 'Berubah', sama: 'Sama', tidak_terlihat: 'Tidak terlihat' };
   return `<div style="padding:2px 0 18px">
     ${c.status === 'gagal' ? `<p class="awas">${esc(c.galat)}</p><p><button class="tautan" data-a="ulang-cek" data-id="${c.id}">Bandingkan lagi</button></p>` : ''}
+    ${c.status === 'menunggu' ? `<div class="deret" style="margin:4px 0 10px"><button class="tombol utama" data-a="tanya" data-j="cek" data-id="${c.id}">Minta Claude membandingkan</button></div>` : ''}
     ${h ? `<p>${esc(h.ringkasan)}</p>
       ${h.bagian.length ? `<ul class="bagian">${h.bagian.map((b) => `<li><b>${esc(b.nama)}</b><span><span class="${b.status === 'berubah' ? 'ubah' : 'redup'}">${STATUS[b.status] ?? ''}.</span> ${esc(b.keterangan)}</span></li>`).join('')}</ul>` : ''}
       ${h.kendala ? `<p class="kecil redup" style="margin-top:10px">Yang mengganggu perbandingan: ${esc(h.kendala)}</p>` : ''}
@@ -424,6 +439,7 @@ function grafikBerat() {
 
 function halamanAwal() {
   return `<section class="jendela muncul"><h1>Kamu terpilih sebagai pemain</h1><p>Isi keadaanmu yang sebenarnya, supaya porsi latihan dan kalorinya cocok dengan tubuhmu.</p></section>
+  ${HP ? `<section><h2>Sudah punya progres di laptop?</h2><p>Pulihkan file cadangannya, dan semuanya lanjut dari sana.</p><div class="deret" style="margin-top:14px"><button class="tombol sunyi" data-a="pulihkan">Pulihkan dari cadangan</button></div></section>` : ''}
   <section>${formProfil(null)}</section>`;
 }
 const medanAngka = (nama, label, nilai, langkah = '1', ket = '') => `<label class="medan"><span>${label}</span><input type="number" inputmode="decimal" step="any" min="0" name="${nama}" value="${nilai ?? ''}">${ket ? `<small class="redup">${ket}</small>` : ''}<small class="salah" data-s="${nama}"></small></label>`;
@@ -453,13 +469,15 @@ document.addEventListener('submit', async (e) => {
   tombol.disabled = true;
   try {
     if (f.id === 'profil') await simpanProfil(f);
-    if (f.id === 'tulis') { if (await lakukan('makan/baru', { keterangan: f.teks.value })) tutupLembar(); }
-    if (f.id === 'ulang') { if (await lakukan('makan/ulang', { id: Number(f.dataset.id), keterangan: f.teks.value })) tutupLembar(); }
+    if (f.id === 'tulis') { if (await lakukan('makan/baru', { keterangan: f.teks.value })) sesudahCatat(); }
+    if (f.id === 'jawab') await jawabTanya(f.dataset.j, Number(f.dataset.id), f.teks.value);
+    if (f.id === 'sendiri') { if (await lakukan('makan/sendiri', { id: Number(f.dataset.id), nama: f.nama.value, kkal: bacaAngka(f.kkal.value), protein: bacaAngka(f.protein.value) })) tutupLembar(); }
+    if (f.id === 'ulang') { if (await lakukan('makan/ulang', { id: Number(f.dataset.id), keterangan: f.teks.value })) { if (HP) lembarTanya('makan', Number(f.dataset.id)); else tutupLembar(); } }
     if (f.id === 'tidur') { if (await lakukan('tidur', { tidur: f.elements.tidur.value, bangun: f.elements.bangun.value })) tutupLembar(); }
     if (f.id === 'timbang') { if (await lakukan('timbang', { kg: bacaAngka(f.kg.value) })) tutupLembar(); }
     if (f.id === 'cek') {
       const pinggang = f.pinggang.value.trim() ? bacaAngka(f.pinggang.value) : null;
-      if (await lakukan('cek/baru', { kg: bacaAngka(f.kg.value), pinggang, depan: foto.depan, samping: foto.samping })) { foto = {}; cekDibuka = null; tutupLembar(); }
+      if (await lakukan('cek/baru', { kg: bacaAngka(f.kg.value), pinggang, depan: foto.depan, samping: foto.samping })) { foto = {}; cekDibuka = null; if (K.cek.at(-1).status === 'menunggu') lembarTanya('cek', K.cek.at(-1).id); else tutupLembar(); }
     }
   } finally { tombol.disabled = false; }
 });
@@ -501,6 +519,7 @@ lembar.addEventListener('click', (e) => { if (e.target === lembar && e.clientY <
 function lembarMakan(id) {
   const m = K.makan.find((x) => x.id === id);
   if (!m) return;
+  if (m.status === 'menunggu') return lembarTanya('makan', id);
   const gmb = m.foto ? `<img class="foto-besar" src="${alamatFoto(m.foto)}" alt="Foto ${esc(m.judul)}">` : '';
   const hapus = `<button class="tombol bahaya" data-a="hapus-makan" data-id="${id}">Hapus</button>`;
   if (m.status === 'membaca') return bukaLembar('Sedang dibaca', `${gmb}<p>Kalorinya dihitung dalam beberapa detik. Kamu boleh menutup aplikasi.</p><div class="deret" style="margin-top:18px">${hapus}</div>`);
@@ -509,11 +528,36 @@ function lembarMakan(id) {
   const min = m.item.reduce((a, i) => a + i.kkal_min * i.kali, 0), maks = m.item.reduce((a, i) => a + i.kkal_max * i.kali, 0);
   bukaLembar(m.judul, `${gmb}
     <p class="angka" style="font-size:54px" id="total">${n(m.jumlah.kkal)}<small>kkal</small></p>
-    <p class="redup" style="margin-top:8px">Perkiraan dari foto, wajarnya antara ${n(min)} dan ${n(maks)} kkal. ${esc(m.catatan)}</p>
+    <p class="redup" style="margin-top:8px">${min === maks ? 'Diisi sendiri.' : `Perkiraan${m.foto ? ' dari foto' : ''}, wajarnya antara ${n(min)} dan ${n(maks)} kkal. ${esc(m.catatan)}`}</p>
     <div class="chip" style="margin:16px 0" role="group" aria-label="Waktu makan">${Object.entries(WAKTU).map(([k, t]) => `<button data-a="jenis" data-id="${id}" data-j="${k}" aria-pressed="${k === m.jenis}">${t}</button>`).join('')}</div>
     <ul class="daftar" style="margin-bottom:22px">${m.item.map((i, ke) => `<li data-ke="${ke}"><div class="baris"><span>${esc(i.nama)}<small>${esc(i.porsi)}, ${n(i.kkal * i.kali)} kkal, protein ${n(i.protein * i.kali)} g</small></span>
       <div class="langkah"><button data-a="kali" data-id="${id}" data-ke="${ke}" data-d="-1" aria-label="${i.kali <= 0.25 ? 'Buang' : 'Kurangi'} ${esc(i.nama)}">−</button><output>${n(i.kali, 2)}×</output><button data-a="kali" data-id="${id}" data-ke="${ke}" data-d="1" aria-label="Tambah ${esc(i.nama)}">+</button></div></div></li>`).join('')}</ul>
     ${ulang}<div class="deret" style="margin-top:12px">${hapus}</div>`);
+}
+
+/** Bertanya lewat aplikasi Claude: bagikan pertanyaannya, lalu tempel jawabannya di sini. */
+let bahan = null;
+async function lembarTanya(jenis, id) {
+  const m = jenis === 'makan' ? K.makan.find((x) => x.id === id) : null;
+  bahan = null;
+  bukaLembar(m ? 'Hitung lewat Claude' : 'Bandingkan lewat Claude', `${m?.foto ? `<img class="foto-besar" src="${alamatFoto(m.foto)}" alt="Foto makanan">` : m ? `<p style="margin-bottom:14px">${esc(m.keterangan)}</p>` : ''}
+    <ol class="langkah-tanya"><li><p>Kirim pertanyaannya, lalu pilih Claude di daftar aplikasi. Kalau kolom pesannya kosong, tempel saja: pertanyaannya sudah disalin.</p><button class="tombol utama penuh" data-a="ke-claude" disabled>Kirim ke Claude</button></li>
+      <li><p>Salin jawaban Claude, kembali ke sini, lalu tempel.</p><button class="tombol sunyi penuh" data-a="tempel" data-j="${jenis}" data-id="${id}">Tempel jawaban</button>
+        <form id="jawab" data-j="${jenis}" data-id="${id}" hidden><label class="medan"><span>Jawaban Claude</span><textarea name="teks" placeholder="Tekan lama di sini, lalu pilih Tempel"></textarea></label><button class="tombol utama penuh">Simpan jawaban</button></form></li></ol>
+    <details><summary>Claude tidak ada di daftar?</summary><p class="kecil redup" style="margin:6px 0 10px">Buka aplikasi Claude sendiri, ${m && !m.foto ? 'lalu tempel pertanyaannya' : 'lampirkan fotonya, lalu tempel pertanyaannya'}.</p><div class="deret">${m && !m.foto ? '' : '<button class="tombol sunyi" data-a="unduh-foto">Simpan foto</button>'}<button class="tombol sunyi" data-a="salin-tanya">Salin pertanyaan</button></div></details>
+    ${m ? `<details><summary>Sudah tahu kalorinya?</summary><form id="sendiri" data-id="${id}" novalidate style="margin-top:10px"><label class="medan"><span>Nama makanan</span><input type="text" name="nama" maxlength="80" value="${esc(m.keterangan)}"></label><div class="dua">${medanAngka('kkal', 'Kalori (kkal)', '')}${medanAngka('protein', 'Protein (g)', '', '1', 'Boleh dikosongkan')}</div><button class="tombol utama penuh">Simpan makanan</button></form></details>
+    <div class="deret" style="margin-top:18px"><button class="tombol bahaya" data-a="hapus-makan" data-id="${id}">Hapus</button></div>` : ''}`);
+  try {
+    const b = await HP.bahan(jenis, id);
+    bahan = b;
+    const t = $('[data-a=ke-claude]', lembar);
+    if (t) t.disabled = false;
+  } catch (e) { console.error(e); kabari('Fotonya tidak bisa disiapkan. Hapus catatan ini, lalu ambil foto baru.'); }
+}
+async function jawabTanya(jenis, id, teks) {
+  if (!await lakukan(`${jenis}/jawab`, { id, teks })) return false;
+  if (jenis === 'makan') lembarMakan(id); else tutupLembar();
+  return true;
 }
 
 const kodeFoto = async (berkas) => {
@@ -546,7 +590,7 @@ function lembarCek() {
     <div class="dua">${medanAngka('kg', 'Berat (kg)', K.profil.berat)}${medanAngka('pinggang', 'Pinggang (cm)', '', '1', 'Boleh dikosongkan')}</div>
     <div class="ruas"><h3>Foto tubuh</h3><p class="kecil redup">Pakai tempat, cahaya, jarak, dan pakaian yang sama tiap minggu. Sandarkan HP setinggi pinggang, berdiri rileks, otot jangan ditegangkan.</p>
     <div class="slot">${slot('depan', 'Tambah foto depan')}${slot('samping', 'Tambah foto samping')}</div>
-    <p class="kecil redup">${DEMO ? 'Di demo ini fotonya gambar ilustrasi, dan hasil perbandingannya contoh.' : 'Foto disimpan di laptopmu dan dikirim ke Claude untuk dibandingkan. Wajah tidak perlu ikut terlihat. Tanpa foto juga boleh.'}</p></div>
+    <p class="kecil redup">${DEMO ? 'Di demo ini fotonya gambar ilustrasi, dan hasil perbandingannya contoh.' : `Foto disimpan di ${HP ? 'HP' : 'laptop'}mu dan dikirim ke Claude untuk dibandingkan. Wajah tidak perlu ikut terlihat. Tanpa foto juga boleh.`}</p></div>
     <button class="tombol utama penuh">Simpan pemeriksaan</button></form>`);
 }
 
@@ -602,7 +646,7 @@ const AKSI = {
   segarkan,
   wujud: () => {
     const lain = wujudKini() === 'ungu' ? 'biru' : 'ungu';
-    if (K.wujud.terbuka) localStorage.setItem('bangkit-wujud', lain);
+    if (K.wujud.terbuka) localStorage.setItem(SIMPAN + '-wujud', lain);
     else cobaWujud = lain === 'ungu' ? 'ungu' : null;
     pakaiWujud();
     gambar();
@@ -659,7 +703,7 @@ const AKSI = {
   rasa: async (d) => { if (await lakukan('quest/akhiri', { rasa: d.r })) { hentikanHitung(); tutupLembar(); if (K.quest.ujian) scrollTo(0, 0); } },
 
   'foto-contoh': async (d) => { if (await lakukan('makan/baru', { foto: d.k })) tutupLembar(); },
-  'foto-makan': (d) => (DEMO ? bukaLembar('Pilih foto contoh', DEMO.pilihanMakan()) : pilihFoto(d.dari, async (f) => { await kirim('makan/baru', { foto: f }); })),
+  'foto-makan': (d) => (DEMO ? bukaLembar('Pilih foto contoh', DEMO.pilihanMakan()) : pilihFoto(d.dari, async (f) => { await kirim('makan/baru', { foto: f }); sesudahCatat(); })),
   'tulis-makan': () => { bukaLembar('Tulis makanan', '<form id="tulis"><label class="medan"><span>Apa yang kamu makan?</span><textarea name="teks" maxlength="300" placeholder="Contoh: nasi goreng telur sepiring dan es teh manis"></textarea></label><button class="tombol utama penuh">Hitung kalorinya</button></form>'); $('textarea', lembar).focus(); },
   'buka-makan': (d) => lembarMakan(Number(d.id)),
   'makan-lagi': (d) => lakukan('makan/lagi', { id: Number(d.id) }),
@@ -694,12 +738,42 @@ const AKSI = {
     cekDibuka = kini === id ? -1 : id;
     gambar();
   },
+  tanya: (d) => lembarTanya(d.j, Number(d.id)),
+  // tidak ditunggu: menu Bagikan bisa lama terbuka, dan tombol lain harus tetap bisa dipakai
+  'ke-claude': () => { if (bahan) HP.bagikan(bahan).then((ok) => { if (!ok) kabari('HP ini tidak bisa membagikannya langsung. Pakai cara di "Claude tidak ada di daftar?".'); }); },
+  'salin-tanya': async () => { if (bahan) kabari(await HP.salin(bahan.teks) ? 'Pertanyaan disalin.' : 'Pertanyaannya tidak bisa disalin.'); },
+  'unduh-foto': () => { if (bahan?.berkas) { HP.unduhFoto(bahan.berkas); kabari('Foto disimpan di folder Download.'); } },
+  tempel: async (d, tombol) => {
+    const teks = await HP.tempel();
+    if (teks?.trim() && await jawabTanya(d.j, Number(d.id), teks)) return;
+    $('#jawab', lembar).hidden = false;          // tanpa izin papan klip, tempel dengan tangan
+    tombol.hidden = true;
+    $('#jawab textarea', lembar).focus();
+  },
+  pasang: async () => { await HP.pasang(); gambar(); },
+  cadangkan: async () => { try { await HP.cadangkan(); await segarkan(); kabari('Cadangan ada di folder Download. Salin juga ke Google Drive supaya aman kalau HP hilang.'); } catch (e) { console.error(e); kabari('Cadangannya gagal dibuat. Periksa sisa memori HP.'); } },
+  pulihkan: () => {
+    if (!K.profil) return $('#cadangan').click();
+    bukaLembar('Pulihkan dari cadangan?', '<p style="margin-bottom:18px">Semua data di HP ini diganti dengan isi file cadangan.</p><div class="deret"><button class="tombol sunyi" data-a="tutup">Batal</button><button class="tombol bahaya" data-a="pilih-cadangan">Pilih file</button></div>');
+  },
+  'pilih-cadangan': () => $('#cadangan').click(),
   'ulang-cek': (d) => lakukan('cek/ulang', { id: Number(d.id) }),
   'hapus-cek': (d) => bukaLembar('Hapus pemeriksaan?', `<p style="margin-bottom:18px">Foto dan hasil perbandingannya terhapus permanen, dan 60 EXP-nya ikut hilang.</p><div class="deret"><button class="tombol sunyi" data-a="tutup">Batal</button><button class="tombol bahaya" data-a="ya-hapus-cek" data-id="${Number(d.id)}">Hapus pemeriksaan</button></div>`),
   'ya-hapus-cek': async (d) => { if (await lakukan('cek/hapus', { id: Number(d.id) })) { cekDibuka = null; tutupLembar(); } },
   sisi: (d) => { sisi = d.s; bandingDari = null; gambar(); },
   banding: (d) => { bandingDari = Number(d.id); gambar(); },
 };
+/** Di HP catatan baru langsung dilanjutkan ke Claude. */
+function sesudahCatat() {
+  const m = K.makan.at(-1);
+  if (m?.status === 'menunggu') lembarTanya('makan', m.id); else tutupLembar();
+}
+if (HP) document.addEventListener('bangkit-pasang', () => { if (K?.profil) gambar(); });
+if (HP) $('#cadangan').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) try { await HP.pulihkan(f); } catch (g) { kabari(g.message); }
+});
 /** Menggambar ulang lembar makanan tanpa melompat ke atas dan tanpa kehilangan tulisan atau fokus. */
 function lembarUlang(id) {
   const y = lembar.scrollTop, teks = $('textarea', lembar)?.value, f = document.activeElement?.dataset ?? {};

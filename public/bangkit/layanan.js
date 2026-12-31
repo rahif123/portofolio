@@ -1,5 +1,6 @@
 // Menghubungkan aturan, penyimpanan, dan pembaca foto. Jam dan pembaca foto bisa diganti saat diuji.
 const join = (...a) => a.join('/');
+import { SKEMA_MAKAN, SKEMA_TUBUH, bacaJawaban } from './tanya.js';
 import * as A from './aturan.js';
 import { POLA, VARIASI, ALAT } from './gerakan.js';
 
@@ -12,6 +13,8 @@ const JENIS = ['sarapan', 'siang', 'malam', 'camilan'];
 const IZIN = ['sakit', 'halangan'];
 const RASA = ['ringan', 'pas', 'berat', 'nyeri'];
 
+const BUKAN_JAWABAN = 'Itu belum jawaban yang lengkap. Salin seluruh kotak jawaban Claude, lalu tempel lagi.';
+
 export class Layanan {
   constructor({ gudang, mata, jam = () => new Date() }) {
     Object.assign(this, { g: gudang, mata, jam });
@@ -19,8 +22,9 @@ export class Layanan {
     const porsi = gudang.ambil('porsi');
     if (porsi && porsi.versi !== 2) gudang.simpan('porsi', A.perbaruiPorsi(porsi));
     // Pembacaan yang terputus karena laptop dimatikan bisa diulang dari layar.
-    for (const m of gudang.semuaMakan()) if (m.status === 'membaca') gudang.ubahMakan(m.id, { status: 'gagal', galat: 'Pembacaan terputus karena server dimatikan.' });
-    for (const c of gudang.semuaCek()) if (c.status === 'membaca') gudang.ubahCek(c.id, { status: 'gagal', galat: 'Pembacaan terputus karena server dimatikan.' });
+    // Di HP jawabannya ditempel sendiri, jadi menunggu itu wajar dan tidak pernah terputus.
+    if (!mata.manual) for (const m of gudang.semuaMakan()) if (m.status === 'membaca') gudang.ubahMakan(m.id, { status: 'gagal', galat: 'Pembacaan terputus karena server dimatikan.' });
+    if (!mata.manual) for (const c of gudang.semuaCek()) if (c.status === 'membaca') gudang.ubahCek(c.id, { status: 'gagal', galat: 'Pembacaan terputus karena server dimatikan.' });
   }
 
   get hari() { return A.hariIni(this.jam()); }
@@ -232,22 +236,42 @@ export class Layanan {
   }
 
   #bacaMakan(id) {
+    if (this.mata.manual) return this.g.ubahMakan(id, { status: 'menunggu' });
     const m = this.g.makan(id);
     this.#jalan(async () => {
       try {
-        const h = await this.mata.makanan({ foto: m.foto && join(this.g.foto, m.foto), keterangan: m.keterangan });
-        if (!h.ada_makanan || !h.item.length) {
-          return this.g.ubahMakan(id, { status: 'gagal', galat: 'Tidak terlihat makanan di foto ini. Tulis nama makanannya, lalu baca ulang.' });
-        }
-        const bersih = h.item.map((i) => ({
-          nama: String(i.nama).slice(0, 80), porsi: String(i.porsi).slice(0, 80), kali: 1,
-          ...Object.fromEntries(['gram', 'kkal', 'kkal_min', 'kkal_max', 'protein', 'karbo', 'lemak'].map((k) => [k, Math.max(0, Number(i[k]) || 0)])),
-        }));
-        this.g.ubahMakan(id, { status: 'jadi', judul: h.judul.slice(0, 80), item: bersih, keyakinan: h.keyakinan, catatan: h.catatan, galat: null });
+        this.#terimaMakan(id, await this.mata.makanan({ foto: m.foto && join(this.g.foto, m.foto), keterangan: m.keterangan }));
       } catch (e) {
         this.g.ubahMakan(id, { status: 'gagal', galat: e.message });
       }
     });
+  }
+
+  #terimaMakan(id, h) {
+    if (!h.ada_makanan || !h.item.length) {
+      return this.g.ubahMakan(id, { status: 'gagal', galat: 'Tidak terlihat makanan di foto ini. Tulis nama makanannya, lalu baca ulang.' });
+    }
+    const bersih = h.item.map((i) => ({
+      nama: String(i.nama).slice(0, 80), porsi: String(i.porsi).slice(0, 80), kali: 1,
+      ...Object.fromEntries(['gram', 'kkal', 'kkal_min', 'kkal_max', 'protein', 'karbo', 'lemak'].map((k) => [k, Math.max(0, Number(i[k]) || 0)])),
+    }));
+    this.g.ubahMakan(id, { status: 'jadi', judul: h.judul.slice(0, 80), item: bersih, keyakinan: h.keyakinan, catatan: h.catatan, galat: null });
+  }
+
+  /** Jawaban yang ditempel dari aplikasi Claude di HP. */
+  jawabMakan({ id, teks }) {
+    if (this.g.makan(id)?.status !== 'menunggu') throw new Salah('Catatan makan itu tidak sedang menunggu jawaban.');
+    const h = bacaJawaban(teks, SKEMA_MAKAN);
+    if (!h) throw new Salah(BUKAN_JAWABAN);
+    this.#terimaMakan(id, h);
+  }
+  isiSendiri({ id, nama, kkal, protein }) {
+    if (this.g.makan(id)?.status !== 'menunggu') throw new Salah('Catatan makan itu tidak sedang menunggu jawaban.');
+    if (typeof nama !== 'string' || !nama.trim()) throw new Salah('Tulis nama makanannya.');
+    if (!angka(kkal, 1, 5000)) throw new Salah('Kalorinya antara 1 dan 5000 kkal.');
+    if (protein !== null && !angka(protein, 0, 300)) throw new Salah('Proteinnya antara 0 dan 300 gram.');
+    const i = { nama: nama.trim(), porsi: '1 porsi', gram: 0, kkal, kkal_min: kkal, kkal_max: kkal, protein: protein ?? 0, karbo: 0, lemak: 0 };
+    this.#terimaMakan(id, { ada_makanan: true, judul: nama.trim(), item: [i], keyakinan: 'tinggi', catatan: '' });
   }
 
   bacaUlangMakan({ id, keterangan }) {
@@ -335,6 +359,26 @@ export class Layanan {
   }
 
   #bacaTubuh(id) {
+    if (this.mata.manual) return this.g.ubahCek(id, { status: 'menunggu' });
+    const { foto, data } = this.bahanCek(id);
+    this.#jalan(async () => {
+      try {
+        this.g.ubahCek(id, { status: 'jadi', hasil: await this.mata.tubuh({ foto, data }), galat: null });
+      } catch (e) {
+        this.g.ubahCek(id, { status: 'gagal', galat: e.message });
+      }
+    });
+  }
+
+  jawabCek({ id, teks }) {
+    if (this.g.semuaCek().find((c) => c.id === id)?.status !== 'menunggu') throw new Salah('Pemeriksaan itu tidak sedang menunggu jawaban.');
+    const hasil = bacaJawaban(teks, SKEMA_TUBUH);
+    if (!hasil) throw new Salah(BUKAN_JAWABAN);
+    this.g.ubahCek(id, { status: 'jadi', hasil, galat: null });
+  }
+
+  /** Foto yang dibandingkan dan ringkasan angkanya. */
+  bahanCek(id) {
     const semua = this.g.semuaCek();
     const kini = semua.find((c) => c.id === id);
     const dulu = semua.filter((c) => c.tanggal < kini.tanggal);
@@ -356,13 +400,7 @@ export class Layanan {
       tidur.length >= 3 && `Rata-rata tidur ${id2(tidur.reduce((a, t) => a + t.menit, 0) / tidur.length / 60)} jam semalam.`,
       m.rataKkal ? `Rata-rata asupan ${m.rataKkal} kkal dari kebutuhan ${this.gizi().kkal} kkal (${m.hariTercatat} hari tercatat).` : 'Asupan makan minggu ini belum cukup tercatat.',
     ].filter(Boolean).join('\n');
-    this.#jalan(async () => {
-      try {
-        this.g.ubahCek(id, { status: 'jadi', hasil: await this.mata.tubuh({ foto, data }), galat: null });
-      } catch (e) {
-        this.g.ubahCek(id, { status: 'gagal', galat: e.message });
-      }
-    });
+    return { foto, data };
   }
 
   bacaUlangCek({ id }) {

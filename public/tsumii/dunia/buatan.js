@@ -1,10 +1,10 @@
-// Yang dibangun Tsumii sendiri. Rancangannya hanya data (daftar bentuk dari saga/bangunan.py); di sini data itu digambar dengan pensil
+// Yang dibangun Tsumii, dan yang kamu gambar atau taruh sendiri. Rancangannya hanya data (daftar bentuk dari saga/bangunan.py); di sini data itu digambar dengan pensil
 // warna yang garis dan arsirannya digambar ulang beberapa kali sedetik ("line boil"), dan muncul bagian demi bagian selagi dia menggambar.
 import * as T from "../pustaka/three.js";
 import { TINTA, acakan, bola, cahaya, garisTepi, layar, lembar, siapkanLuar, tabung } from "./gambar.js";
 const { PI, sin, cos, abs, min, max, hypot } = Math;
 export const WARNA = { merah: 0xe35d4a, jambu: 0xf08bab, jingga: 0xf0934a, kuning: 0xf0bf3f, hijau: 0x4fa77c, toska: 0x43a7a3, biru: 0x4a9fd8, ungu: 0x8f6fcb, coklat: 0xa9774f, abu: 0xaaa8ab, gelap: 0x57525f, putih: 0xf7f3ea };
-const GERAK = { ayun: 1, putar: 2, apung: 3, kibar: 4 }, NYALA = 1, AIR = 2;
+const GERAK = { ayun: 1, putar: 2, apung: 3, kibar: 4 }, NYALA = 1, AIR = 2, PEKAT = 3;
 export const kocok = { value: 0 }, waktu = { value: 0 }, malam = { value: 0 };
 
 // --- bentuk: semuanya berdiri di atas titik alasnya, menghadap ke depan (+z) ---
@@ -38,8 +38,30 @@ const BENTUK = {
 };
 const batang = (dari, ke, tebal) => { const a = new T.Vector3(...dari), b = new T.Vector3(...ke), v = b.clone().sub(a), g = tabung(tebal, tebal, max(.02, v.length()), 7); g.translate(0, v.length() / 2, 0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize())); return g; };
 
+// Goresan pensilmu diberi tebal: garisnya menjadi batang yang ujungnya bulat, dan bentuk yang diwarnai menjadi pelat. Goresan yang belakangan
+// sedikit lebih tebal, jadi urutannya tetap terlihat dari depan maupun dari belakang.
+function batangGoresan(titik, r, dalam) {
+  const p = titik.filter((q, i) => !i || hypot(q[0] - titik[i - 1][0], q[1] - titik[i - 1][1]) > .004), n = p.length; if (n < 2) p[1] = [p[0][0] + .01, p[0][1]];
+  const arah = (i) => { const a = p[max(0, i)], b = p[min(p.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; }, S = 8, lingkaran = [];
+  const tambah = ([x, y], [tx, ty], maju, lebar) => lingkaran.push([x + tx * maju, y + ty * maju, -ty, tx, lebar]);
+  p.forEach((q, i) => {
+    const a = arah(max(0, i - 1)), b = arah(min(i, p.length - 2)); let v = [a[0] + b[0], a[1] + b[1]]; const l = hypot(...v); v = l < .2 ? b : [v[0] / l, v[1] / l]; const siku = l < .2 ? 1 : min(1.5, 2 / l);
+    if (!i) for (const k of [1.5, 1.1, .6]) tambah(q, b, -sin(k) * r, cos(k)); tambah(q, v, 0, siku); if (i === p.length - 1) for (const k of [.6, 1.1, 1.5]) tambah(q, a, sin(k) * r, cos(k));
+  });
+  const titikan = [], idx = []; lingkaran.forEach(([x, y, nx, ny, w], i) => { for (let s = 0; s < S; s++) { const a = s / S * 2 * PI; titikan.push(x + nx * cos(a) * r * w, y + ny * cos(a) * r * w, sin(a) * dalam * min(1, w)); if (i) { const u = (i - 1) * S, v = i * S, e = (s + 1) % S; idx.push(u + s, v + s, u + e, u + e, v + s, v + e); } } });
+  const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(titikan, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function goresan(rancangan) {
+  const n = rancangan.bagian.length, [awal, tambah] = rancangan.datar ? [.035, min(.006, .09 / n)] : [.055, min(.007, .13 / n)];
+  return rancangan.bagian.flatMap((b, i) => {
+    const d = awal + tambah * i, isi = [batangGoresan(b.titik, b.tebal / 2, d + .008)]; if (b.isi) isi.push(pelat(b.titik.slice(0, -1), d * 2));
+    return isi.map((g) => { if (rancangan.datar) g.rotateX(-PI / 2); return { g, warna: b.warna[0] === "gelap" ? TINTA : WARNA[b.warna[0]], nomor: i, tepi: 0, luar: true, rupa: PEKAT, gerak: GERAK[b.gerak] ?? 0, poros: [0, 0, 0], sumbu: [0, 1, 0], fase: 0 }; });
+  });
+}
+
 // Rancangan -> daftar potongan yang sudah pada tempatnya. Ulangan ("ulang") dijabarkan di sini.
 function potongan(rancangan) {
+  if (rancangan.bagian[0].bentuk === "goresan") return goresan(rancangan);
   const hasil = [], acak = acakan(rancangan.bagian.length * 97 + 13);
   rancangan.bagian.forEach((b, nomor) => {
     const u = b.ulang ?? {}, n = u.n ?? 1, q = new T.Quaternion().setFromEuler(new T.Euler(...(b.putar ?? [0, 0, 0]).map((x) => x * PI / 180), "YXZ")), pilihan = b.warna;
@@ -90,9 +112,9 @@ const arsiran = (u) => new T.ShaderMaterial({
       vec3 n = normalize(gl_FrontFacing ? vN : -vN), kertas = vec3(.985, .975, .95); float terang = clamp(dot(n, normalize(vec3(-9., 17., 11.))) * .75 + .3, 0., 1.);
       vec3 a = abs(n); vec2 q = a.y > .7 ? letak.xz : a.x > a.z ? letak.zy : letak.xy; vec2 s = vec2(q.x * .82 + q.y * .57, q.y * .82 - q.x * .57);
       float serat = kabut(gl_FragCoord.xy * .62) * .65 + kabut(gl_FragCoord.xy * .23 + 9.) * .35;
-      float isi = max(gores(s, 17., mix(.95, .66, terang)), gores(vec2(s.x * .94 + s.y * .34, s.y * .94 - s.x * .34), 12., .4) * .8); isi = (mix(.62, .5, terang) + .42 * isi) * (.74 + .4 * serat); vec3 rupa = mix(kertas, vW, clamp(isi, 0., 1.));
+      float isi = max(gores(s, 17., mix(.95, .66, terang)), gores(vec2(s.x * .94 + s.y * .34, s.y * .94 - s.x * .34), 12., .4) * .8); isi = (mix(.62, .5, terang) + .42 * isi) * (.74 + .4 * serat); if (vR > 2.5) isi = mix(isi, 1., .5); vec3 rupa = mix(kertas, vW, clamp(isi, 0., 1.));
       rupa = mix(rupa, vW * vec3(.42, .36, .5), gores(s.yx * vec2(1., -1.), 15., .5) * smoothstep(.5, .12, terang) * .5 * (.7 + .5 * serat));
-      if (vR > 1.5) { float r = length(letak.xz) * 5. - waktu * 1.1 + sin(letak.x * 3. + kocok) * .3; rupa = mix(mix(kertas, vW, .42 + .2 * serat), vW * .8, smoothstep(.72, .95, sin(r)) * .75); }
+      if (vR > 1.5 && vR < 2.5) { float r = length(letak.xz) * 5. - waktu * 1.1 + sin(letak.x * 3. + kocok) * .3; rupa = mix(mix(kertas, vW, .42 + .2 * serat), vW * .8, smoothstep(.72, .95, sin(r)) * .75); }
       if (polos) rupa = kertas * (.95 + .06 * serat);
       vec3 sinar = cahaya; if (vR > .5 && vR < 1.5) { rupa = mix(rupa, vec3(1., .9, .55), .35 + .45 * malam); sinar = mix(cahaya, vec3(1.12), malam); }
       gl_FragColor = linearToOutputTexel(vec4(rupa * sinar, 1.)); }`,

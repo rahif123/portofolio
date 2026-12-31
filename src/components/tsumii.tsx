@@ -42,8 +42,8 @@ export function TsumiiVideo({ lang: l }: { lang: Lang }) {
 const world = {
   heading: bi("Visit her world", "Mampir ke dunianya"),
   intro: bi(
-    "In the app, Tsumii can leave the desktop and go home to a small 3D world, which she fills with things she draws herself. This is that world. Ask her to build something, then watch her pick a spot and draw it.",
-    "Di aplikasinya, Tsumii bisa meninggalkan desktop dan pulang ke dunia 3D kecil yang dia isi dengan gambarnya sendiri. Inilah dunianya. Minta dia membangun sesuatu, lalu lihat dia memilih tempat dan menggambarnya.",
+    "In the app, Tsumii can leave the desktop and go home to a small 3D world, which she fills with things she draws herself. This is that world. Ask her to build something and watch her draw it, or place something of your own and see how long she leaves it alone.",
+    "Di aplikasinya, Tsumii bisa meninggalkan desktop dan pulang ke dunia 3D kecil yang dia isi dengan gambarnya sendiri. Inilah dunianya. Minta dia membangun sesuatu dan lihat dia menggambarnya, atau taruh barangmu sendiri dan lihat berapa lama dia tahan tidak mengusiknya.",
   ),
   start: bi("Enter her world", "Masuk ke dunianya"),
   size: bi("Downloads about 1.7 MB. Everything runs on your device.", "Mengunduh sekitar 1,7 MB. Semuanya berjalan di perangkatmu."),
@@ -53,13 +53,13 @@ const world = {
   ),
   frame: bi("Tsumii’s 3D world", "Dunia 3D Tsumii"),
   how: bi(
-    "Drag to look around. Click her to poke her, hold to pet her, or click the ground to make her curious.",
-    "Seret untuk melihat sekeliling. Klik Tsumii untuk mencoleknya, tahan untuk mengelus, atau klik tanah supaya dia penasaran.",
+    "Drag to look around. Click her to poke her, hold to pet her, or click the ground to make her curious. Place a lamp or a mushroom and she may erase or move it: click her in the act, or ask for it back. You can also hide her book, her cat plush, or her teacup while she isn’t looking. She’ll notice, search, and suspect you.",
+    "Seret untuk melihat sekeliling. Klik Tsumii untuk mencoleknya, tahan untuk mengelus, atau klik tanah supaya dia penasaran. Taruh lampu atau jamur, dan dia bisa menghapus atau memindahkannya: klik dia selagi beraksi, atau minta barangnya kembali. Kamu juga bisa menyembunyikan buku, boneka kucing, atau cangkirnya selagi dia tidak melihat. Dia akan sadar, mencari, dan mencurigaimu.",
   ),
   full: bi("Open in a new tab", "Buka di tab baru"),
   note: bi(
-    "In the app, Claude invents each building as she wants it. There is no Claude on this page, so she draws five designs Claude made earlier, in a fixed order, and speaks recorded lines. Voice: AivisSpeech 花音.",
-    "Di aplikasinya, Claude mengarang tiap bangunan saat dia menginginkannya. Di halaman ini tidak ada Claude, jadi dia menggambar lima rancangan yang sudah dibuat Claude sebelumnya, dengan urutan tetap, dan berbicara lewat rekaman. Suara: AivisSpeech 花音.",
+    "In the app, Claude invents each building as she wants it. There is no Claude on this page, so she draws five designs Claude made earlier, in a fixed order, and speaks recorded lines. Her mischief comes sooner here than in the app, and nothing you do is saved. Voice: AivisSpeech 花音.",
+    "Di aplikasinya, Claude mengarang tiap bangunan saat dia menginginkannya. Di halaman ini tidak ada Claude, jadi dia menggambar lima rancangan yang sudah dibuat Claude sebelumnya, dengan urutan tetap, dan berbicara lewat rekaman. Di sini dia lebih cepat jahil daripada di aplikasinya, dan yang kamu lakukan tidak disimpan. Suara: AivisSpeech 花音.",
   ),
 };
 /** Her 3D world, a copy of web/dunia.html in her repository. It loads on request because it is large. */
@@ -115,11 +115,11 @@ const mischief = {
     "Pengguna menggambar kucing oranye di dunia 3D Tsumii, lalu menaruh lampu dan rumah. Tsumii menghapus lampunya dan pura-pura tidak tahu, lalu mengembalikannya saat diminta. Dia mulai menghapus kucingnya, diklik, dan menutupi mukanya. Pengguna mengunci kucing itu, jadi dia menyebutnya pelit, mengangkat rumahnya di atas kepala, dan menaruhnya di tempat lain.",
   ),
   note: bi(
-    "82 seconds with sound, subtitles in Indonesian. Recorded from the app’s own world and code; a script moved the mouse, and the dialogue was written for the video. The world above doesn’t have this part. Voice: AivisSpeech 花音.",
-    "82 detik dengan suara dan subtitle bahasa Indonesia. Direkam dari dunia dan kode aplikasinya sendiri; mouse-nya digerakkan skrip, dan dialognya ditulis untuk video ini. Dunia di atas tidak punya bagian ini. Suara: AivisSpeech 花音.",
+    "82 seconds with sound, subtitles in Indonesian. Recorded from the app’s own world and code; a script moved the mouse, and the dialogue was written for the video. The world above has a shorter version, without the drawing and the lock. Voice: AivisSpeech 花音.",
+    "82 detik dengan suara dan subtitle bahasa Indonesia. Direkam dari dunia dan kode aplikasinya sendiri; mouse-nya digerakkan skrip, dan dialognya ditulis untuk video ini. Dunia di atas punya versi yang lebih singkat, tanpa menggambar dan mengunci. Suara: AivisSpeech 花音.",
   ),
 };
-/** A film of her erasing and moving things the user built, which only happens in the app. */
+/** A film of her erasing and moving things the user built, as it happens in the app. */
 export function TsumiiMischief({ lang: l }: { lang: Lang }) {
   return (
     <section className="leaf-demo tsumii-mischief" id="mischief" aria-labelledby="mischief-title">

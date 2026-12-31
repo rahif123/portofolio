@@ -18,7 +18,7 @@ function tambalanMuka(kepala) {
 }
 
 // Kelopak: tinggi kelopak atas di sisi hidung dan di sisi luar (0 = terbuka penuh, 1 = tertutup). Alis: tingginya di atas mata, di sisi hidung dan di sisi luar.
-// Sisanya: mulut, rona, lirik (arah pandang), kilau, air mata. kiri dan kanan: yang berbeda di satu mata saja.
+// Sisanya: mulut, rona, lirik (arah pandang), kilau, air mata. kiri dan kanan: yang berbeda di satu sisi saja. Kedua matanya harus sama bentuk dan besarnya; yang boleh berbeda alisnya, kecuali saat mengedip.
 const RAUT = {
   netral: { k: [.08, .08], m: "datar" }, senyum: { mata: "^", m: "kucing", rona: 1.2 }, kesal: { k: [.42, .1], m: "cemberut", rona: 1.1 }, malu: { k: [.2, .32], m: "gelombang", rona: 1.8, samping: 1 },
   kaget: { k: [.0, .0], besar: 1.1, m: "o" }, tertawa: { mata: "><", m: "lebar", rona: 1.2 }, khawatir: { k: [.04, .32], m: "cemberut", alis: [25, 11] }, ngantuk: { k: [.5, .52], m: "datar" }, elus: { mata: "u", m: "kucing", rona: 1.6 }, pusing: { mata: "@", m: "gelombang" },
@@ -179,7 +179,8 @@ class Tubuh {
     else if (pose === "kantuk") { const m = halus((d.t - (d.sampai - d.lama)) / 4); s.kx = m * (.62 + .07 * sin(t * 1.2)); s.bungkuk = .2 * m; s.kz = .1 * sin(t * .6); s.miringB = .05 * sin(t * .6); }
     else if (pose === "putar") { s.putar = halus((d.t - (d.sampai - d.lama)) / 1.6) * 4 * PI; s.bl = s.br = 1.15; s.y = .05 * abs(sin(t * 7)); if (raut === "netral") raut = "senyum"; }
     else if (pose === "regang") { const m = halus((d.t - (d.sampai - d.lama)) / .6) * (1 - halus((d.t - d.sampai + .6) / .5)); s.bl = s.br = .16 + 2.4 * m; s.pj = s.pk = 1 + .45 * m; s.bungkuk = -.16 * m; s.kx = -.2 * m; }
-    const atas = d.y - (d.alas ?? 0); if (d.kegiatan === "gambar" && !barang) barang = "pensil";
+    if (!barang && d.kantong) { barang = d.kantong; if (pose === "berdiri") { s.al = s.ar = -.95; s.bl = s.br = -.1; } }        // dipeluk sampai kembali ke tempatnya
+    const atas = d.y - (d.alas ?? 0); if (["gambar", "hapus"].includes(d.kegiatan) && !barang) barang = "pensil";
     if (d.loncat || atas > .05) { s.bl = s.br = 1.15; }
     // isyarat singkat dan perasaan di atasnya
     const naik = d.gerak ? halus(u / .22) : 0;
@@ -203,10 +204,10 @@ class Tubuh {
     }
     if (d.dengar && !tidur) s.kz += .13;
     // menengok ke kamu, sejauh lehernya sanggup
-    if (kamera && !tidur && !["buku", "teropong", "kolam", "tengok", "langit", "ngambek", "gambar"].includes(d.kegiatan) || d.bicara && kamera) {
+    if (kamera && !tidur && !["buku", "teropong", "kolam", "tengok", "cari", "langit", "ngambek", "gambar", "hapus", "tonton"].includes(d.kegiatan) || d.bicara && kamera) {
       const a = Math.atan2(kamera.x - d.x, kamera.z - d.z), b = ((((a - d.arah + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI;
-      if (abs(b) < 2.1 && d.laju < 2.5) { s.ky += jepit(b, -.85, .85) * (d.bicara ? 1 : .7); s.kx -= .1; }
-    }
+      if (abs(b) < 2.1 && d.laju < 2.5) { s.ky += jepit(b, -.85, .85) * (d.bicara ? 1 : .7) * (d.rajuk > 1 ? .45 : 1); s.kx -= .1; }
+    } else if (d.kegiatan === "tonton" && d.papan && !d.tujuan && d.rajuk < 2) { s.ky += -d.sisi * .35; s.kx -= .05; }        // ke kertasnya
     for (const [k, v] of Object.entries(s)) n[k] = k === "putar" ? v : (n[k] ?? v) + (v - (n[k] ?? v)) * (1 - exp(-dt * (["al", "ar", "y", "ayun"].includes(k) && d.laju > .1 || k === "ayun" ? 26 : 9)));
     // mendarat: badannya memendek sebentar
     if (this.jatuhLalu > .02 && atas <= 0) this.gepeng[1] = 2.6;
@@ -233,7 +234,7 @@ class Tubuh {
     const mata = tidur ? 1 : this.kedip < 0 ? 1 : 0; this.pejam += (mata - this.pejam) * (1 - exp(-dt * (tidur ? 4 : 32)));
     if (raut !== this.rautKini && !tidur) this.pejam = max(this.pejam, .95);       // orang berkedip saat raut mukanya berganti
     if (tidur && !["ngantuk"].includes(raut)) raut = "ngantuk";
-    const lx = jepit(this.lirik[0] * 5 + (d.kegiatan === "buku" && pose === "duduk" ? 4 * sin(t * 1.6) : 0), -7, 7), ly = jepit(this.lirik[1] * 3 + (["buku", "kolam", "tengok"].includes(d.kegiatan) && !d.tujuan ? 5 : 0), -4, 6);
+    const lx = jepit(this.lirik[0] * 5 + (d.kegiatan === "buku" && pose === "duduk" ? 4 * sin(t * 1.6) : 0), -7, 7), ly = jepit(this.lirik[1] * 3 + (["buku", "kolam", "tengok", "cari"].includes(d.kegiatan) && !d.tujuan ? 5 : 0), -4, 6);
     this.muka.lukis(raut, this.pejam, this.mulut, lx, ly); this.rautKini = raut;
     for (const x of [...this.tanda]) {
       x.t += dt; const m = halus(x.t / .18), h = 1 - halus((x.t - x.lama + .35) / .35);

@@ -31,17 +31,46 @@
   #kata.ada { opacity: 1; transition-duration: .15s; }
   #kabar { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--krem); border: 2.5px solid var(--tinta); border-radius: 18px 14px 20px 15px / 15px 20px 14px 18px; padding: 14px 20px; max-width: 340px; text-align: center; line-height: 1.45; }
   #kabar[hidden] { display: none; }
+  #tombol p { flex: 1 0 100%; margin: 0; display: flex; justify-content: center; font-family: var(--tangan); font-size: 15px; text-align: center; }
+  #tombol p span { padding: 4px 14px; background: rgb(255 254 250 / .92); border-radius: 6px; }
+  #tombol p[hidden] { display: none; }
+  #tombol button[aria-pressed="true"] { background: #dcd6f0; box-shadow: inset 0 0 0 1.5px var(--tinta); }
   /* Pojok kanan bawah dipakai lencana penyedia situs; di layar sempit tombolnya naik supaya tidak tertutup. */
   @media (max-width: 1040px) { #tombol { bottom: 68px; } }
-  @media (max-width: 560px) { #tombol { display: grid; grid-template-columns: 1fr 1fr; width: calc(100vw - 20px); gap: 6px; } #tombol button { font-size: 14px; padding: 6px; } }
+  @media (max-width: 560px) { #tombol { display: grid; grid-template-columns: 1fr 1fr; width: calc(100vw - 20px); gap: 6px; } #tombol.rapat { grid-template-columns: repeat(4, 1fr); } #tombol p { grid-column: 1 / -1; font-size: 14px; } #tombol p span { padding: 4px 8px; } #tombol button { font-size: 14px; padding: 6px; } }
+  #kirim { display: flex; gap: 8px; width: min(560px, calc(100vw - 32px)); }
+  #teks { flex: 1; min-width: 0; }
+  #gambar, #alat button { font-family: var(--tangan); font-size: 15px; min-height: 44px; padding: 6px 16px; color: var(--tinta); background: rgb(255 254 250 / .94); border: 2.5px solid var(--tinta); border-radius: 18px 14px 20px 15px / 15px 20px 14px 18px; cursor: pointer; }
+  #gambar:hover, #alat button:hover { background: #ece8f7; }
+  #gambar:focus-visible, #alat button:focus-visible { outline: 3px solid var(--toska); outline-offset: 2px; }
+  #alat { position: fixed; left: 50%; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 58px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 20px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; }
+  #alat[hidden], #gambar[hidden] { display: none; }
+  #alat > div { display: flex; flex-wrap: wrap; justify-content: center; }
+  #alat .cat { width: 40px; min-height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  #alat .cat i { width: 26px; height: 26px; border-radius: 50%; background: var(--w); border: 2.5px solid var(--tinta); }
+  #alat .cat:hover { background: none; }
+  #alat .cat:hover i { width: 30px; height: 30px; }
+  #alat .cat[aria-pressed="true"] i { width: 34px; height: 34px; box-shadow: 0 0 0 2.5px var(--krem), 0 0 0 5px var(--tinta); }
+  #alat .garis i { width: var(--b); height: var(--b); background: var(--tinta); border: 0; }
+  #alat .garis:hover i { width: var(--b); height: var(--b); }
+  #alat .garis[aria-pressed="true"] i { width: var(--b); height: var(--b); box-shadow: 0 0 0 4px var(--krem), 0 0 0 6.5px var(--tinta); }
+  #alat.tumpuk { flex-direction: column; gap: 8px; }
+  #alat > div { gap: 8px; }
+  #alat > div:has(.cat) { gap: 0; }
+  #alat p { margin: 0; padding: 5px 16px; max-width: 100%; background: rgb(255 254 250 / .92); border-radius: 6px; font-family: var(--tangan); font-size: 15px; text-align: center; }
+  #alat button:not(.cat)[aria-pressed="true"] { background: #dcd6f0; box-shadow: inset 0 0 0 1.5px var(--tinta); }
+  #alat .utama { background: var(--tinta); color: var(--krem); }
+  #alat .utama:hover { background: #453f74; }
+  @media (max-width: 560px) { #alat, #alat.tumpuk { gap: 6px; } #alat > div { gap: 5px; } #alat .cat { width: 34px; } #alat button:not(.cat) { font-size: 14px; padding: 6px 8px; } #alat p { font-size: 14px; } #gambar { font-size: 14px; padding: 6px 10px; } }
   @media (prefers-reduced-motion: reduce) { #balon, #kata { transition: none; } }
 </style>
 </head>
 <body>
-<canvas id="kanvas" tabindex="-1" aria-label="Dunia Tsumii. Seret untuk memutar pandangan, klik tanah untuk menunjukkan sesuatu, klik Tsumii untuk mencoleknya."></canvas>
+<canvas id="kanvas" tabindex="-1" aria-label="Dunia Tsumii. Seret untuk memutar pandangan, klik tanah untuk menunjukkan sesuatu, klik Tsumii untuk mencoleknya. Tekan Gambar &amp; bangun untuk ikut membangun dunianya."></canvas>
 <p id="kata" aria-hidden="true"></p>
 <div id="balon" role="status"><span id="asli" lang="ja"></span><span id="ucapan"></span></div>
-<form id="kirim" autocomplete="off"><label for="teks">Tulis ke Tsumii</label><input id="teks" maxlength="1000" placeholder="Tulis ke Tsumii"></form>
+<form id="kirim" autocomplete="off"><label for="teks">Tulis ke Tsumii</label><input id="teks" maxlength="1000" placeholder="Tulis ke Tsumii"><button type="button" id="gambar">Gambar &amp; bangun</button></form>
+<div id="alat" role="toolbar" aria-label="Alat membangun" hidden></div>
 <div id="kabar">Membangunkan dunianya…</div>
 <script>
   // Kalau browsernya tidak bisa menampilkan 3D, katakan, jangan biarkan menunggu.

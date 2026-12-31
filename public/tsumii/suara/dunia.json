@@ -152,6 +152,126 @@
    "en": "Night already? ...I'm a little sleepy.",
    "raut": "ngantuk",
    "berkas": "d_malam1.mp3"
+  },
+  {
+   "apa": "ditaruh",
+   "ja": "ちょっと、勝手に置かないでよ。……まあ、いいけど。",
+   "id": "Hei, jangan asal taruh. ...Ya udah, boleh.",
+   "en": "Hey, don't just put things here. ...Well, fine.",
+   "raut": "sinis",
+   "berkas": "d_ditaruh1.mp3"
+  },
+  {
+   "apa": "ditaruh",
+   "ja": "ふーん、そこに置くんだ。",
+   "id": "Hmm, ditaruh di situ, ya.",
+   "en": "Hmm, so that's where you're putting it.",
+   "raut": "penasaran",
+   "berkas": "d_ditaruh2.mp3"
+  },
+  {
+   "apa": "menghapus",
+   "ja": "消しちゃった。……なによ、わたしの世界でしょ。",
+   "id": "Kuhapus. ...Apa? Ini kan duniaku.",
+   "en": "Erased it. ...What? This is my world.",
+   "raut": "melet",
+   "berkas": "d_menghapus1.mp3"
+  },
+  {
+   "apa": "menghapus",
+   "ja": "あれ、どこいったのかしら。わたし、知らないわよ？",
+   "id": "Lho, ke mana, ya? Aku nggak tahu, tuh.",
+   "en": "Huh, where did it go? I have no idea.",
+   "raut": "jahil",
+   "berkas": "d_menghapus2.mp3"
+  },
+  {
+   "apa": "memindah",
+   "ja": "こっちのほうが、いいでしょ。感謝しなさい。",
+   "id": "Lebih bagus di sini, kan. Berterima kasihlah.",
+   "en": "It looks better here, right? You're welcome.",
+   "raut": "bangga",
+   "berkas": "d_memindah1.mp3"
+  },
+  {
+   "apa": "memindah",
+   "ja": "ちょっと動かしただけ。文句ある？",
+   "id": "Cuma kugeser sedikit. Kenapa, protes?",
+   "en": "I only moved it a little. Got a problem?",
+   "raut": "jahil",
+   "berkas": "d_memindah2.mp3"
+  },
+  {
+   "apa": "kepergok",
+   "ja": "ひゃっ！？……な、なにもしてないわよ！",
+   "id": "Hyaa?! ...A-aku nggak ngapa-ngapain!",
+   "en": "Eek?! ...I-I wasn't doing anything!",
+   "raut": "panik",
+   "berkas": "d_kepergok1.mp3"
+  },
+  {
+   "apa": "dibalikin",
+   "ja": "わかったわよ、返せばいいんでしょ、返せば。",
+   "id": "Iya, iya. Kubalikin, puas?",
+   "en": "Fine, fine. I'll give it back, happy?",
+   "raut": "cemberut",
+   "berkas": "d_dibalikin1.mp3"
+  },
+  {
+   "apa": "hilang",
+   "ja": "あれ？ここにあったはずなのに……。",
+   "id": "Eh? Tadi ada di sini, kok...",
+   "en": "Huh? It was right here...",
+   "raut": "khawatir",
+   "berkas": "d_hilang1.mp3"
+  },
+  {
+   "apa": "curiga",
+   "ja": "ねえ。もしかして、あなたが隠した？",
+   "id": "Hei. Jangan-jangan kamu yang ngumpetin?",
+   "en": "Hey. Did you hide it, by any chance?",
+   "raut": "sinis",
+   "berkas": "d_curiga1.mp3"
+  },
+  {
+   "apa": "mengaku",
+   "ja": "やっぱり！もう、自分で見つけるからいいわよ。",
+   "id": "Tuh, kan! Huh, biar kucari sendiri.",
+   "en": "I knew it! Hmph, I'll find it myself.",
+   "raut": "kesal",
+   "berkas": "d_mengaku1.mp3"
+  },
+  {
+   "apa": "mengelak",
+   "ja": "ふーん……。目が泳いでるわよ。",
+   "id": "Hmm... Matamu ke mana-mana, tuh.",
+   "en": "Hmm... You're avoiding my eyes.",
+   "raut": "sinis",
+   "berkas": "d_mengelak1.mp3"
+  },
+  {
+   "apa": "ketemu",
+   "ja": "あった！……もう、二度とやらないでよね。",
+   "id": "Ketemu! ...Huh, jangan diulangi, ya.",
+   "en": "Found it! ...Don't ever do that again.",
+   "raut": "lega",
+   "berkas": "d_ketemu1.mp3"
+  },
+  {
+   "apa": "dikembalikan",
+   "ja": "……返してくれるなら、許してあげる。",
+   "id": "...Kalau dikembalikan, kumaafkan.",
+   "en": "...If you're giving it back, I forgive you.",
+   "raut": "malu",
+   "berkas": "d_dikembalikan1.mp3"
+  },
+  {
+   "apa": "ketangkap",
+   "ja": "こら、見えてるわよ。それ、わたしの。",
+   "id": "Hei, kelihatan, tahu. Itu punyaku.",
+   "en": "Hey, I can see you. That's mine.",
+   "raut": "sinis",
+   "berkas": "d_ketangkap1.mp3"
   }
  ]
 }

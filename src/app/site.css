@@ -424,7 +424,7 @@ img {
 .signs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   margin-top: calc(46 * var(--px));
   padding-bottom: calc(3 * var(--px));
 }
@@ -707,6 +707,7 @@ h1 {
   background-image: url("/art/stage-script.png");
 }
 .stage-bubble,
+.stage-dumbbell,
 .stage-cat {
   background-image: url("/art/stage-script-open.png");
 }
@@ -1530,6 +1531,14 @@ h1 {
 .tsumii-world .cats-poster img {
   max-height: 44svh;
   object-fit: cover;
+}
+.bangkit-frame {
+  display: block;
+  width: min(100%, 27rem);
+  height: clamp(30rem, 86svh, 52rem);
+  margin: 1.5rem auto 1rem;
+  border: var(--px) solid var(--edge);
+  background: #03050b;
 }
 .tsumii-frame {
   display: block;

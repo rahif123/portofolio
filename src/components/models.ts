@@ -35,7 +35,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { nyaGlyphs } from "../content/nya-glyphs";
 
-export type ModelKind = "chili" | "bottle" | "leaf" | "script" | "sick" | "cat" | "bubble";
+export type ModelKind = "chili" | "bottle" | "leaf" | "script" | "sick" | "cat" | "bubble" | "dumbbell";
 
 /** A tube whose radius varies along the curve, with smooth analytic normals. */
 function taper(
@@ -332,9 +332,29 @@ function bubble() {
   return g;
 }
 
-const build = { bubble, cat,  chili, bottle, leaf: () => leaf(), script, sick: () => leaf(true) };
+/** A blue dumbbell with hexagonal heads, for the training app. */
+function dumbbell() {
+  const g = new Group();
+  const head = new MeshPhysicalMaterial({ color: "#1f63ff", roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  const rim = new MeshPhysicalMaterial({ color: "#152a5c", roughness: 0.5, clearcoat: 0.4 });
+  const steel = new MeshPhysicalMaterial({ color: "#d5deee", roughness: 0.3, metalness: 0.75 });
+  const across = (r: number, long: number, x: number, sides: number) =>
+    new CylinderGeometry(r, r, long, sides).rotateZ(Math.PI / 2).translate(x, 0, 0);
+  g.add(new Mesh(across(0.2, 2.4, 0, 32), steel));
+  for (const s of [-1, 1]) {
+    g.add(new Mesh(across(0.42, 0.2, s * 0.86, 32), steel));
+    g.add(new Mesh(across(1.16, 0.62, s * 1.3, 6), head));
+    g.add(new Mesh(across(0.9, 0.42, s * 1.8, 6), rim));
+    g.add(new Mesh(across(0.3, 0.16, s * 2.06, 32), steel));
+  }
+  g.rotation.z = 0.42;
+  return g;
+}
+
+const build = { bubble, dumbbell, cat,  chili, bottle, leaf: () => leaf(), script, sick: () => leaf(true) };
 const view: Record<ModelKind, { yaw: number; pitch: number; swing: number; zoom: number }> = {
   bubble: { yaw: -0.35, pitch: 0.08, swing: 0.8, zoom: 8.2 },
+  dumbbell: { yaw: -0.6, pitch: 0.22, swing: 0.9, zoom: 7.6 },
   cat: { yaw: -0.5, pitch: 0.1, swing: 0.7, zoom: 8.6 },
   chili: { yaw: -0.35, pitch: 0.12, swing: 1.5, zoom: 7.6 },
   bottle: { yaw: 0.3, pitch: 0.16, swing: 0.9, zoom: 8 },

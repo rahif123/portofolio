@@ -14,6 +14,7 @@ import {
   type Project,
 } from "../content/portfolio";
 import { Achievements, Header, PriceChart } from "./interactive";
+import { BANGKIT } from "../content/bangkit";
 import { CATS } from "../content/cats";
 import { LEAF } from "../content/leaf";
 import { Cat } from "./cat";
@@ -23,6 +24,7 @@ import { Letter } from "./letter";
 import { Model } from "./model";
 import { Sky } from "./sky";
 import { TsumiiMischief, TsumiiPlay, TsumiiVideo, TsumiiWorld } from "./tsumii";
+import { BangkitDemo } from "./bangkit";
 import { CatsDemo, CatsResults } from "./walkers";
 import { ChiliResults, Forecast, Patterns } from "./chili";
 import { DownloadIcon, SocialIcon } from "./icons";
@@ -278,6 +280,7 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
         </header>
         {isLeaf && <LeafDemo lang={l} />}
         {isCats && <CatsDemo lang={l} />}
+        {p.slug === BANGKIT && <BangkitDemo lang={l} />}
         {p.slug === TSUMII && (
           <>
             <TsumiiWorld lang={l} />

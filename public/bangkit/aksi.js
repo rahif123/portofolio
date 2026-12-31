@@ -1,0 +1,20 @@
+// Semua yang bisa dilakukan layar. Dipakai server di laptop dan demo di web.
+export const AKSI = {
+  profil: (l, b) => l.simpanProfil(b),
+  'quest/set': (l, b) => l.tandai(b),
+  'quest/akhiri': (l, b) => l.akhiri(b),
+  'quest/izin': (l, b) => l.izin(b),
+  'quest/batal-izin': (l) => l.batalIzin(),
+  'ujian/mulai': (l) => l.mulaiUjian(),
+  'ujian/batal': (l) => l.batalUjian(),
+  tidur: (l, b) => l.catatTidur(b),
+  'makan/baru': (l, b) => l.makanBaru(b),
+  'makan/ubah': (l, b) => l.ubahMakan(b),
+  'makan/ulang': (l, b) => l.bacaUlangMakan(b),
+  'makan/lagi': (l, b) => l.makanLagi(b),
+  'makan/hapus': (l, b) => l.hapusMakan(b),
+  timbang: (l, b) => l.timbang(b),
+  'cek/baru': (l, b) => l.cekBaru(b),
+  'cek/ulang': (l, b) => l.bacaUlangCek(b),
+  'cek/hapus': (l, b) => l.hapusCek(b),
+};

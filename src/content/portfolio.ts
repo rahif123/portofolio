@@ -80,7 +80,7 @@ export type Project = {
   kind: "personal" | "competition";
   category: Copy;
   topic: Copy;
-  model: "chili" | "bottle" | "leaf" | "script" | "sick" | "cat" | "bubble";
+  model: "chili" | "bottle" | "leaf" | "script" | "sick" | "cat" | "bubble" | "dumbbell";
   modelAlt: Copy;
   sign: Copy;
   highlight?: { value: Copy; label: Copy };
@@ -174,6 +174,54 @@ export const projects: Project[] = [
     ),
     figures: [],
     repo: "https://github.com/rahif123/Tsumii",
+  },
+  {
+    slug: "bangkit-fitness-quests",
+    title: bi("Bangkit, a workout app that levels you up", "Bangkit, aplikasi latihan yang menaikkan levelmu"),
+    kind: "personal",
+    category: bi("Web app", "Aplikasi web"),
+    model: "dumbbell",
+    sign: bi("Bangkit", "Bangkit"),
+    modelAlt: bi("3D model of a blue dumbbell", "Model 3D barbel biru"),
+    topic: bi("Training quests that adjust to food, sleep, and results", "Quest latihan yang menyesuaikan makan, tidur, dan hasilmu"),
+    summary: bi(
+      "In Solo Leveling, a weak hunter gets daily quests and a status window. I wanted that for my own training: portions that grow when I do, meals counted from a photo, and consequences when I skip.",
+      "Di Solo Leveling, seorang pemburu lemah mendapat quest harian dan jendela status. Saya ingin yang seperti itu untuk latihan saya sendiri: porsi yang naik saat saya berkembang, kalori yang dihitung dari foto, dan akibat kalau saya bolos.",
+    ),
+    dataset: bi(
+      "The app starts from height, weight, a goal, and a short strength test. After that it records workouts, meals, sleep, body weight, and a weekly body photo. Everything is stored on my laptop, and the phone connects to it over Wi-Fi. Food and body photos are sent to Claude to be read. The demo here uses none of my data: the player and the body silhouettes are made up, and the food photos come from Wikimedia Commons.",
+      "Aplikasinya mulai dari tinggi, berat, tujuan, dan tes kekuatan singkat. Setelah itu ia mencatat latihan, makan, tidur, berat badan, dan foto tubuh mingguan. Semuanya disimpan di laptop saya, dan HP tersambung lewat Wi-Fi. Foto makanan dan tubuh dikirim ke Claude untuk dibaca. Demo di sini tidak memakai data saya: pemain dan siluet tubuhnya rekaan, dan foto makanannya dari Wikimedia Commons.",
+    ),
+    method: bi(
+      "Claude only reads photos. It lists the food on the plate with a calorie range for each item, and I can correct it. Ordinary code decides everything else, so the same history always gives the same portion, level, and rank. Portions rise after a finished workout if I ate enough, and drop to 85% or 70% after a short night. Once a month a boss exam measures what I can really do and adjusts the portions to match.",
+      "Claude hanya membaca foto. Ia menyebutkan makanan di piring beserta kisaran kalorinya, dan saya bisa membetulkannya. Selebihnya diputuskan kode biasa, jadi riwayat yang sama selalu menghasilkan porsi, level, dan rank yang sama. Porsi naik setelah latihan tuntas kalau makan saya cukup, dan turun ke 85% atau 70% setelah kurang tidur. Sebulan sekali, ujian melawan bos mengukur kemampuan saya yang sebenarnya dan menyesuaikan porsinya.",
+    ),
+    steps: [
+      bi("Turn a starting test into portions", "Ubah tes awal menjadi porsi"),
+      bi("Read meals from photos", "Baca makanan dari foto"),
+      bi("Simulate a month of training", "Simulasikan sebulan latihan"),
+      bi("Make skipping cost something", "Buat bolos ada akibatnya"),
+    ],
+    notes: [
+      bi(
+        "I simulated a month before trusting the rules, and portions climbed too fast. Growth is now normally capped at 12% a week, and running starts at 60% of the longest distance someone can manage.",
+        "Saya menyimulasikan sebulan sebelum memercayai aturannya, dan porsinya ternyata naik terlalu cepat. Sekarang kenaikannya umumnya dibatasi 12% seminggu, dan lari dimulai dari 60% jarak terjauh yang sanggup ditempuh.",
+      ),
+      bi(
+        "A missed workout costs EXP, enough to lose a level, and three in a row seal the aura. A penalty walk the next day clears it. The punishment is never harder exercise or less food, and sick days cost nothing.",
+        "Bolos latihan memotong EXP, bisa sampai turun level, dan tiga kali berturut-turut menyegel auranya. Jalan penalti keesokan harinya menghapus potongan itu. Hukumannya tidak pernah berupa latihan yang lebih berat atau makan yang dikurangi, dan hari sakit tidak dihukum.",
+      ),
+    ],
+    publicScore: null,
+    results: bi(
+      "The app is new and I am its only user, so I can’t say yet what it does for a body. Calorie counts from a photo are estimates: oil, sugar, and portion size are hard to see, which is why every item shows a range. In the demo, those counts are Claude’s real answers, recorded in advance. The body photo comparison there is an example I wrote.",
+      "Aplikasinya masih baru dan penggunanya hanya saya, jadi saya belum bisa bilang apa pengaruhnya pada tubuh. Kalori dari foto adalah perkiraan: minyak, gula, dan ukuran porsi sulit terlihat, karena itu tiap makanan punya kisaran. Di demo, angka kalorinya jawaban asli Claude yang direkam sebelumnya. Perbandingan foto tubuh di sana contoh yang saya tulis.",
+    ),
+    lesson: bi(
+      "A rule can look sensible on paper and still be wrong after 30 days. Running time forward showed me problems that no single day would.",
+      "Sebuah aturan bisa terlihat masuk akal di atas kertas, tapi keliru setelah 30 hari. Memajukan waktu memperlihatkan masalah yang tidak akan muncul dalam satu hari.",
+    ),
+    figures: [],
   },
   {
     slug: "cats-learning-to-walk",

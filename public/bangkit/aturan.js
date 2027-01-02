@@ -213,7 +213,8 @@ export function kalibrasi(porsi, q) {
     const p = baru[g.pola];
     if (!g.ujian || !p || !gerakBeres(g) || p.cara !== g.cara) continue;
     const lama = p.total, lari = g.pola === 'lari';
-    const tuju = jepit(hasilGerak(g) * (lari ? 0.6 : 0.85), lama * 0.7, lama * 1.3);
+    // yang mengalahkan lawannya tidak pernah dihukum dengan porsi yang turun
+    const tuju = jepit(hasilGerak(g) * (lari ? 0.6 : 0.85), hasilGerak(g) >= g.total ? lama : lama * 0.7, lama * 1.3);
     p.total = lari ? jepit(bulat1(tuju), 1, 10) : jepit(Math.round(tuju), 6, 100);
     p.gagal = 0;
     delete p.pekan;
@@ -432,13 +433,15 @@ export function kurangMakan(rekap, gizi, tanggal) {
 
 export const EXP = { gerak: 20, quest: 40, pulih: 30, makan: 5, kalori: 25, cek: 60 };
 
+/** EXP dari satu quest saja, tanpa makan dan hukuman. */
+export const expQuest = (q) => (q.jenis === 'latihan' ? q.gerak.filter((g) => g.id !== 'penalti' && gerakBeres(g)).length * EXP.gerak : 0)
+  + (questBeres(q) ? (q.jenis === 'latihan' ? EXP.quest : EXP.pulih) : 0) + (menangUjian(q) ? UJIAN.menang : 0);
+
 export function hitungExp({ quest, rekap, cek, tanggal, potong = new Map() }) {
   const hariCek = new Set(cek.map((c) => c.tanggal));
   let total = 0;
   for (const q of quest) {
-    if (q.jenis === 'latihan') total += q.gerak.filter((g) => g.id !== 'penalti' && gerakBeres(g)).length * EXP.gerak;
-    if (questBeres(q)) total += q.jenis === 'latihan' ? EXP.quest : EXP.pulih;
-    if (menangUjian(q)) total += UJIAN.menang;
+    total += expQuest(q);
     const r = rekap[q.tanggal];
     if (r) total += Math.min(4, r.n) * EXP.makan;
     if (q.tanggal < tanggal && sesuaiKalori(r, q.gizi)) total += EXP.kalori;   // baru dinilai sesudah harinya lewat
@@ -571,4 +574,38 @@ export function rekapMinggu({ quest, rekap, tanggal }) {
     hariSesuai: tercatat.filter((q) => sesuaiKalori(rekap[q.tanggal], q.gizi)).length,
     rataKkal: tercatat.length ? Math.round(tercatat.reduce((a, q) => a + rekap[q.tanggal].kkal, 0) / tercatat.length) : null,
   };
+}
+
+// ---------- riwayat ----------
+
+/** Catatan versi awal menyimpan push-up lutut dan jalan cepat dengan id gerakan dasarnya. */
+export const idGerak = (g) => (g.cara === 'lutut' && g.id === 'push' ? 'lutut' : g.cara === 'jalan' && g.id === 'lari' ? 'jalan' : g.id);
+
+/**
+ * Hasil tiap gerakan dari hari ke hari beserta rekornya.
+ * baru: hari ini melewati rekor lama. Kali pertama belum disebut rekor, karena belum ada yang dikalahkan.
+ */
+export function perkembangan(quest, tanggal) {
+  const m = new Map();
+  for (const q of quest) for (const g of q.gerak) {
+    const pola = polaDari(g), hasil = hasilGerak(g), id = idGerak(g);
+    if (!pola || !hasil) continue;
+    if (!m.has(id)) m.set(id, { id, pola, nama: VARIASI[id]?.nama ?? g.nama, satuan: g.satuan, titik: [] });
+    m.get(id).titik.push({ tanggal: q.tanggal, hasil });
+  }
+  return [...m.values()].map((x) => {
+    const maks = (t) => t.reduce((a, b) => Math.max(a, b.hasil), 0);
+    const rekor = maks(x.titik), lama = maks(x.titik.filter((t) => t.tanggal < tanggal));
+    return { ...x, rekor, lama, pada: x.titik.find((t) => t.hasil === rekor).tanggal, baru: lama > 0 && rekor > lama };
+  }).sort((a, b) => DASAR.indexOf(a.pola) - DASAR.indexOf(b.pola) || b.titik.length - a.titik.length);
+}
+
+/** Isi kalender: apa yang terjadi di tiap hari. */
+export function riwayatHari({ quest, mulai, tanggal, potong = new Map() }) {
+  return quest.map((q) => ({
+    tanggal: q.tanggal, jenis: q.jenis, sesi: q.sesi ?? null, rasa: q.rasa ?? null, exp: expQuest(q), potong: potong.get(q.tanggal) ?? 0,
+    keadaan: questBeres(q) ? 'beres' : q.izin ? 'izin' : adaHasil(q) ? 'sebagian'
+      : q.jenis === 'latihan' && q.tanggal < tanggal && q.tanggal > mulai ? 'bolos' : 'kosong',
+    gerak: q.gerak.map((g) => ({ nama: g.nama, satuan: g.satuan, hasil: hasilGerak(g), total: g.total })),
+  }));
 }

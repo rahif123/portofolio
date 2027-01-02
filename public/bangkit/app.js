@@ -1,4 +1,7 @@
 import { Aura } from './aura.js';
+import { hidupkan } from './peraga.js';
+import { bunyi, bunyiNyala, aturBunyi } from './bunyi.js';
+import { buatLatihan } from './latihan.js';
 
 const $ = (s, a = document) => a.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -57,9 +60,10 @@ async function lakukan(aksi, isi) {
 let penyegar;
 function terima(baru) {
   const berubah = JSON.stringify(baru) !== JSON.stringify(K);
+  const lama = K;
   K = baru;
   if (berubah) gambar();
-  if (K.profil) { pakaiWujud(); cekNaik(); }
+  if (K.profil) { pakaiWujud(); latihan.periksa(); peristiwa(lama, cekNaik()); }
   clearTimeout(penyegar);
   if (K.makan?.some((m) => m.status === 'membaca') || K.cek?.some((c) => c.status === 'membaca')) penyegar = setTimeout(segarkan, 1500);
 }
@@ -78,6 +82,34 @@ function kabari(teks) {
   k.innerHTML = `<p>${esc(teks)}</p>`;
   clearTimeout(jamKabar);
   jamKabar = setTimeout(() => { k.innerHTML = ''; }, 5000);
+}
+
+/** Jendela kecil dari Sistem. Popover selalu berada di atas dialog yang sedang terbuka. */
+let jamSistem;
+function sistem(judul, isi) {
+  const naik = $('#naik'), s = $('#sistem');
+  if (naik.open) return naik.addEventListener('close', () => sistem(judul, isi), { once: true });
+  if (s.matches(':popover-open')) s.hidePopover();
+  s.innerHTML = `<div class="jendela"><h3>${esc(judul)}</h3>${isi.map((x) => `<p>${esc(x)}</p>`).join('')}</div>`;
+  s.showPopover();
+  clearTimeout(jamSistem);
+  jamSistem = setTimeout(() => { if (s.matches(':popover-open')) s.hidePopover(); }, 4200);
+}
+const gerakBeres = (g) => (g.ujian ? jumlah(g) > 0 : jumlah(g) >= g.total);
+/** Membandingkan keadaan sebelum dan sesudahnya, lalu mengabarkan yang baru saja selesai. Satu kejadian satu bunyi. */
+function peristiwa(lama, naik) {
+  if (!lama?.quest || lama.quest.tanggal !== K.quest.tanggal) return;
+  const dulu = new Map(lama.quest.gerak.map((g) => [g.id, g])), terisi = (q) => q.gerak.reduce((a, g) => a + g.set.filter((s) => s.hasil > 0).length, 0);
+  const rampung = K.quest.gerak.filter((g) => gerakBeres(g) && dulu.has(g.id) && !gerakBeres(dulu.get(g.id)));
+  const rekor = K.perkembangan.filter((x) => x.baru && !lama.perkembangan.find((y) => y.id === x.id)?.baru);
+  const beres = K.quest.beres && !lama.quest.beres, exp = K.quest.exp - lama.quest.exp;
+  if ((beres && !latihan.terbuka) || (!beres && (rampung.length || rekor.length))) {
+    sistem(beres ? 'Quest selesai' : rampung.length ? `${rampung[0].nama} selesai` : 'Rekor baru', [
+      ...(exp > 0 ? [`+${exp} EXP`] : []), ...(rampung.some((g) => g.id === 'penalti') ? ['EXP-mu tidak jadi dipotong.'] : []),
+      ...rekor.map((x) => `Rekor lama${!beres && rampung[0]?.nama === x.nama ? 'mu' : ` ${x.nama}`} ${n(x.lama, 1)} ${x.satuan} terlewati.`)]);
+  }
+  if (naik) return;
+  if (beres) bunyi('quest'); else if (rekor.length) bunyi('rekor'); else if (rampung.length) bunyi('gerak'); else if (terisi(K.quest) > terisi(lama.quest)) bunyi('set');
 }
 
 // ---------- wujud: biru sejak awal, ungu gelap sesudah tujuan tercapai ----------
@@ -108,19 +140,22 @@ function cekWujud() {
   besar.main(true);
   d.addEventListener('close', () => besar.buang(), { once: true });
   navigator.vibrate?.([60, 80, 60, 80, 240]);
+  bunyi('naik');
   return true;
 }
 
+/** Mengembalikan true kalau ada jendela naik atau turun yang ditampilkan. */
 function cekNaik() {
   const kunci = SIMPAN + '-level', kini = `${K.level.level}|${K.rank.huruf}`;
   const lama = localStorage.getItem(kunci);
   localStorage.setItem(kunci, kini);
-  if (cekWujud() || !lama) return;
+  if (cekWujud()) return true;
+  if (!lama) return false;
   const [level, rank] = lama.split('|');
   const urut = K.daftarRank.map((r) => r.huruf);
   const naikRank = urut.indexOf(K.rank.huruf) > urut.indexOf(rank);
   const turun = K.level.level < Number(level) && !naikRank;
-  if (K.level.level <= Number(level) && !naikRank && !turun) return;
+  if (K.level.level <= Number(level) && !naikRank && !turun) return false;
   document.body.append($('#kabar'));
   $('#naik').className = '';
   $('#naik').innerHTML = `<div class="jendela muncul"><h2 tabindex="-1" autofocus>${naikRank ? 'Rank naik' : turun ? 'Level turun' : 'Level naik'}</h2>
@@ -129,6 +164,8 @@ function cekNaik() {
     <button class="tombol utama penuh" data-a="tutup-naik">Lanjutkan</button></div>`;
   if (!$('#naik').open) $('#naik').showModal();
   navigator.vibrate?.([40, 60, 120]);
+  bunyi(turun ? 'turun' : 'naik');
+  return true;
 }
 
 // ---------- halaman ----------
@@ -154,6 +191,7 @@ function gambar() {
     scrollTo(0, 0);
   }
   tabTergambar = tab;
+  hidupkan(isi);
   $('#aura').hidden = tab !== 'status';
   aura.main(tab === 'status');
   $('#tab').hidden = false;
@@ -162,7 +200,7 @@ function gambar() {
 }
 
 const batang = (persen) => `<div class="batang"><i style="width:${Math.min(100, Math.max(0, persen))}%"></i></div>`;
-const hitungBeres = () => K.quest.gerak.filter((g) => (g.ujian ? jumlah(g) > 0 : jumlah(g) >= g.total)).length;
+const hitungBeres = () => K.quest.gerak.filter(gerakBeres).length;
 const jumlah = (g) => Math.round(g.set.reduce((a, s) => a + (s.hasil ?? 0), 0) * 10) / 10;
 
 function halStatus() {
@@ -177,6 +215,7 @@ function halStatus() {
   </section>
 
   ${bagianHukuman()}
+  ${ingatCadangan()}
 
   <section class="jendela"><h2>Atribut</h2>${radar()}
     <details id="d-atribut"><summary>Dari mana angka ini?</summary><ul class="kecil redup">
@@ -201,7 +240,58 @@ function halStatus() {
 
   ${bagianData()}
 
-  <section><button class="tombol sunyi penuh" data-a="ubah-profil">Ubah profil dan jadwal</button></section>`;
+  <section><h2>Pengaturan</h2><ul class="daftar">
+    <li><button class="baris" data-a="ubah-profil"><span>Profil dan jadwal<small>Latihan tiap ${namaJadwal()}</small></span><b>Ubah</b></button></li>
+    ${DEMO ? '' : `<li><button class="baris" data-a="pengingat"><span>Pengingat latihan<small>${ketPengingat()}</small></span><b>Atur</b></button></li>`}
+    <li><button class="baris" data-a="bunyi" data-f="bunyi" aria-pressed="${bunyiNyala()}"><span>Bunyi Sistem<small>Saat set, quest, rekor, dan level</small></span><b>${bunyiNyala() ? 'Nyala' : 'Mati'}</b></button></li></ul></section>`;
+}
+const urutHari = (h) => [...h].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+const namaJadwal = () => urutHari(K.profil.hari).map((h) => HARI[h]).join(', ');
+
+// ---------- pengingat lewat kalender HP ----------
+
+const pengingat = () => { try { return JSON.parse(localStorage.getItem(SIMPAN + '-pengingat')); } catch { return null; } };
+function ketPengingat() {
+  const p = pengingat();
+  if (!p) return 'Belum dipasang';
+  return p.hari === urutHari(K.profil.hari).join() ? `Pukul ${p.jam.replace(':', '.')} di kalender HP` : '<span class="awas">Jadwalmu berubah, pasang ulang</span>';
+}
+/** Jadwal mingguan untuk kalender, mulai dari hari latihan terdekat yang jamnya belum lewat. */
+function acara(jam) {
+  const [j, m] = jam.split(':').map(Number), d = new Date();
+  d.setHours(j, m, 0, 0);
+  while (d <= new Date() || !K.profil.hari.includes(d.getDay())) d.setDate(d.getDate() + 1);
+  const cap = (x) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}T${String(x.getHours()).padStart(2, '0')}${String(x.getMinutes()).padStart(2, '0')}00`;
+  return { mulai: cap(d), sampai: cap(new Date(d.getTime() + 45 * 6e4)), ulang: `FREQ=WEEKLY;BYDAY=${urutHari(K.profil.hari).map((h) => ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][h]).join()}` };
+}
+const JUDUL = 'Latihan Bangkit', KET = 'Quest latihan hari ini menunggu.';
+function tautanKalender(jam) {
+  const a = acara(jam);
+  return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: JUDUL, details: KET, dates: `${a.mulai}/${a.sampai}`, ctz: Intl.DateTimeFormat().resolvedOptions().timeZone, recur: `RRULE:${a.ulang}` })}`;
+}
+function berkasKalender(jam) {
+  const a = acara(jam);
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bangkit//ID', 'BEGIN:VEVENT', 'UID:latihan@bangkit', `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${a.mulai}`, `DTEND:${a.sampai}`,
+    `RRULE:${a.ulang}`, `SUMMARY:${JUDUL}`, `DESCRIPTION:${KET}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${JUDUL}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+const jamPengingat = () => { const j = $('#jam-ingat')?.value; return /^\d\d:\d\d$/.test(j ?? '') ? j : '17:00'; };
+const ingatTerpasang = () => localStorage.setItem(SIMPAN + '-pengingat', JSON.stringify({ jam: jamPengingat(), hari: urutHari(K.profil.hari).join() }));
+function lembarPengingat() {
+  const p = pengingat(), jam = p?.jam ?? '17:00';
+  bukaLembar('Pengingat latihan', `<p>Kalender HP-mu mengingatkan tiap ${namaJadwal()}, walaupun Bangkit sedang tertutup.</p>
+    <label class="medan" style="margin:18px 0"><span>Jam latihan</span><input type="time" id="jam-ingat" value="${jam}" required></label>
+    <a class="tombol utama penuh" id="ke-kalender" data-a="ingat-terpasang" href="${esc(tautanKalender(jam))}" target="_blank" rel="noopener">Buka Google Kalender</a>
+    <p class="kecil redup" style="margin-top:12px">Di sana, pastikan tertulis berulang tiap minggu, lalu tekan Simpan. Waktu munculnya notifikasi mengikuti setelan kalendermu.</p>
+    ${p ? '<p class="kecil redup" style="margin-top:8px">Pengingat yang lama tidak ikut terganti, jadi hapus dulu di kalendermu.</p>' : ''}
+    <p style="margin-top:8px"><button class="tautan" data-a="berkas-kalender">Pakai kalender lain</button></p>`);
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'jam-ingat') $('#ke-kalender').href = tautanKalender(jamPengingat()); });
+
+/** Di HP progresnya hanya ada di satu tempat, jadi diingatkan kalau lama tidak dicadangkan. */
+function ingatCadangan() {
+  const umur = K.cadangan ? selisih(K.cadangan, K.hari) : null;
+  if (!HP || K.riwayat.length < 3 || (umur !== null && umur <= 14)) return '';
+  return `<section class="ingat"><p>${umur === null ? 'Progresmu belum pernah dicadangkan.' : `Cadangan terakhirmu sudah ${umur} hari.`} Kalau HP hilang, semuanya ikut hilang.</p><button class="tombol sunyi" data-a="cadangkan">Simpan cadangan</button></section>`;
 }
 
 function radar() {
@@ -279,15 +369,16 @@ function halQuest() {
   <section><div class="kepala"><h1>${latihan ? esc(q.sesi ?? 'Quest harian') : 'Quest pemulihan'}</h1><p class="lencana"><b>${hitungBeres()}</b> dari ${q.gerak.length}</p></div>
     <div class="ruas-quest" aria-hidden="true">${q.gerak.map((g) => `<i style="--p:${Math.min(100, (jumlah(g) / g.total) * 100)}%"></i>`).join('')}</div>
     ${q.ujian ? kepalaUjian(q) : `<p style="margin-bottom:20px">${latihan
-    ? q.beres ? 'Semua target tercapai.' : 'Pemanasan 5 menit dulu. Ketuk satu kotak setiap kali satu set selesai.' + (q.gerak.some(berwaktu) ? ' Untuk yang memakai waktu, ketuk saat mulai.' : '')
+    ? q.beres ? 'Semua target tercapai.' : 'Tekan Mulai latihan untuk dipandu, atau ketuk sendiri kotaknya tiap satu set selesai.' + (q.gerak.some(berwaktu) ? ' Untuk yang memakai waktu, ketuk saat mulai.' : '')
     : q.beres ? 'Pemulihan hari ini beres.' : 'Hari ini otot diperbaiki. Bergerak ringan saja, jangan menambah latihan.'}${q.ringan ? ` Tidurmu kurang, jadi porsinya hari ini ${n(q.ringan * 100)}% dari biasanya.` : ''}</p>`}
+    ${terkunci || q.beres ? '' : `<p style="margin-bottom:22px"><button class="tombol utama penuh" data-a="lat-buka">${q.gerak.some((g) => jumlah(g) > 0) ? 'Lanjutkan' : 'Mulai'} ${q.ujian ? 'ujian' : latihan ? 'latihan' : 'pemulihan'}</button></p>`}
     <div class="jendela">${q.gerak.map((g) => {
-    const beres = g.ujian ? jumlah(g) > 0 : jumlah(g) >= g.total;
+    const beres = gerakBeres(g);
     return `<div class="gerak ${beres ? 'beres' : ''} ${g.id === 'penalti' ? 'penalti' : ''}">
       <div class="kepala"><h3>${esc(g.nama)}</h3><b>${n(jumlah(g), 1)}/${n(g.total, 1)} ${g.satuan === 'kali' ? '' : g.satuan === 'detik' ? 'dtk' : g.satuan}</b></div>
       ${g.id === 'penalti' ? '<p class="kecil redup">Kamu bolos latihan kemarin. Selesaikan ini supaya EXP-mu tidak dipotong dan hari beruntunmu tidak putus.</p>' : ''}
       <div class="sets">${g.set.map((s, i) => `<button class="set ${s.hasil === null ? '' : s.hasil >= s.target ? 'isi' : 'kurang'}" data-a="set" data-g="${g.id}" data-i="${i}" data-f="${g.id}-${i}" ${terkunci ? 'disabled' : ''} aria-pressed="${s.hasil !== null}" aria-label="${esc(g.nama)} set ${i + 1}, target ${n(s.target, 1)} ${g.satuan}${s.hasil !== null ? `, tercatat ${n(s.hasil, 1)}` : ''}">${g.ujian && s.hasil === null ? `<small>${g.satuan === 'km' ? 'Catat jarak' : `Mulai ${K.ujian.menit} menit`}</small>` : n(s.hasil ?? s.target, 1)}</button>`).join('')}</div>
-      ${g.caranya ? `<details id="d-${g.id}"><summary>Cara melakukannya</summary><p class="kecil redup">${esc(g.caranya)}</p></details>` : ''}
+      ${g.caranya ? `<details id="d-${g.id}"><summary>Cara melakukannya</summary><div class="peraga" data-peraga="${g.peraga}" data-pola="${g.pola}"></div><p class="kecil redup">${esc(g.caranya)}</p></details>` : ''}
     </div>`;
   }).join('')}
     ${kabar ? `<div class="pesan"><h3>${q.selesai ? 'Porsi berikutnya' : 'Perubahan porsi'}</h3><ul class="kecil">${kabar.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></div>` : ''}
@@ -298,6 +389,10 @@ function halQuest() {
   ${latihan && !terkunci && !q.ujian ? '<p class="kecil redup" style="margin-top:18px">Kalau hasilnya kurang dari target, ketuk kotaknya sekali lagi untuk mengubah jumlahnya. Berhenti kalau dada nyeri, pusing, atau sendi sakit.</p>' : ''}
 
   ${bagianUjian()}
+
+  ${kalender()}
+
+  ${bagianPerkembangan()}
 
   <section><h2>Latihan 7 hari terakhir</h2>${K.minggu.jadwal ? `
     <p>${{ naik: 'Porsimu meningkat dibanding minggu sebelumnya.', turun: 'Porsimu lebih sedikit dibanding minggu sebelumnya.', tetap: 'Porsimu kurang lebih sama dengan minggu sebelumnya.', baru: 'Perbandingan muncul setelah dua minggu latihan.' }[K.minggu.arah]}</p>
@@ -312,6 +407,72 @@ function halQuest() {
       <li>Sesi yang kamu mulai tetapi tidak tuntas tidak dihukum.</li>
       <li>Izin sakit tidak dibatasi. Izin halangan dua kali dalam 30 hari.</li></ul></details>
   </section>`;
+}
+
+// ---------- kalender dan perkembangan ----------
+
+let bulan = 0;                   // 0 = bulan ini, -1 = bulan lalu
+const KEADAAN = { beres: 'Selesai', sebagian: 'Selesai sebagian', izin: 'Izin', bolos: 'Bolos', kosong: 'Tidak ada catatan' };
+function kalender() {
+  const kini = new Date(K.hari + 'T12:00:00'), awal = new Date(kini.getFullYear(), kini.getMonth() + bulan, 1, 12);
+  const banyak = new Date(awal.getFullYear(), awal.getMonth() + 1, 0).getDate(), depan = (awal.getDay() + 6) % 7;
+  const kunci = `${awal.getFullYear()}-${String(awal.getMonth() + 1).padStart(2, '0')}`, peta = new Map(K.riwayat.map((h) => [h.tanggal, h]));
+  const isi = K.riwayat.filter((h) => h.tanggal.startsWith(kunci) && h.jenis === 'latihan'), ada = (k) => isi.filter((h) => h.keadaan === k).length;
+  const ringkas = [[ada('beres'), 'latihan selesai'], [ada('sebagian'), 'sebagian'], [ada('izin'), 'izin'], [ada('bolos'), 'bolos']].filter(([x], i) => x || !i).map(([x, t]) => `${x} ${t}`).join(', ');
+  const nama = awal.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  return `<section><div class="kepala"><h2>${nama}</h2><div class="geser-bulan"><button data-a="bulan" data-d="-1" data-f="bulan-1" aria-label="Bulan sebelumnya" ${kunci <= K.riwayat[0].tanggal.slice(0, 7) ? 'disabled' : ''}>‹</button><button data-a="bulan" data-d="1" data-f="bulan1" aria-label="Bulan berikutnya" ${bulan >= 0 ? 'disabled' : ''}>›</button></div></div>
+    <div class="kalender">${[1, 2, 3, 4, 5, 6, 0].map((h) => `<small aria-hidden="true">${HARI[h]}</small>`).join('')}${'<span></span>'.repeat(depan)}${Array.from({ length: banyak }, (_, i) => {
+    const t = `${kunci}-${String(i + 1).padStart(2, '0')}`, h = peta.get(t), rencana = !h && t > K.hari && K.profil.hari.includes(new Date(t + 'T12:00:00').getDay());
+    if (!h) return `<span class="${rencana ? 'rencana' : ''}">${i + 1}</span>`;
+    return `<button class="${h.keadaan} ${h.jenis} ${t === K.hari ? 'kini' : ''}" data-a="hari" data-h="${t}" data-f="h-${t}" aria-label="${tgl(t, { weekday: 'long', day: 'numeric', month: 'long' })}: ${h.jenis === 'latihan' ? 'latihan' : 'pemulihan'}, ${KEADAAN[h.keadaan].toLowerCase()}">${i + 1}</button>`;
+  }).join('')}</div>
+    <p class="redup" style="margin-top:12px">${ringkas}.</p>
+    <ul class="arti" aria-hidden="true"><li><i class="beres latihan"></i>Selesai</li><li><i class="sebagian latihan"></i>Sebagian</li><li><i class="beres pulih"></i>Pemulihan</li><li><i class="izin"></i>Izin</li><li><i class="bolos"></i>Bolos</li><li><i class="rencana"></i>Jadwal</li></ul></section>`;
+}
+function lembarHari(t) {
+  const h = K.riwayat.find((x) => x.tanggal === t);
+  const kerja = h.gerak.filter((g) => g.hasil > 0 || h.jenis === 'latihan');
+  bukaLembar(tgl(t, { weekday: 'long', day: 'numeric', month: 'long' }), `<p>${h.sesi ? `${esc(h.sesi)}. ` : h.jenis === 'pulih' ? 'Hari pemulihan. ' : ''}${h.keadaan === 'kosong' && t === K.hari ? 'Belum dikerjakan' : KEADAAN[h.keadaan]}${h.exp ? `, +${h.exp} EXP` : ''}${h.potong ? `, EXP dipotong ${h.potong}` : ''}.</p>
+    ${h.keadaan === 'bolos' || h.keadaan === 'izin' ? '' : `<table style="margin-top:14px"><tbody>${kerja.map((g) => `<tr><td>${esc(g.nama)}</td><td>${n(g.hasil, 1)}<span class="redup"> / ${n(g.total, 1)} ${g.satuan}</span></td></tr>`).join('')}</tbody></table>`}
+    ${h.rasa ? `<p class="redup" style="margin-top:12px">Rasanya ${{ ringan: 'ringan', pas: 'pas', berat: 'berat', nyeri: 'ada yang nyeri' }[h.rasa]}.</p>` : ''}`);
+}
+
+function bagianPerkembangan() {
+  const p = K.perkembangan;
+  // satu gerakan per bagian tubuh yang paling sering dikerjakan, sisanya dilipat
+  const utama = p.filter((x, i) => p.findIndex((y) => y.pola === x.pola) === i), lain = p.filter((x) => !utama.includes(x));
+  const baris = (x) => `<li><button class="baris" data-a="grafik" data-id="${x.id}" data-f="g-${x.id}"><span>${esc(x.nama)}<small>${x.baru ? '<span class="ubah">Rekor baru hari ini</span>' : x.titik.length > 1 ? `Pertama ${n(x.titik[0].hasil, 1)}, terakhir ${n(x.titik.at(-1).hasil, 1)}` : 'Baru sekali dikerjakan'}</small></span>${garisKecil(x)}<b>${n(x.rekor, 1)}<small class="satuan">${x.satuan}</small></b></button></li>`;
+  return `<section><h2>Rekor dan perkembangan</h2>${p.length ? `<ul class="daftar">${utama.map(baris).join('')}</ul>${lain.length ? `<details id="d-rekor"><summary>${lain.length} gerakan lainnya</summary><ul class="daftar" style="padding:0">${lain.map(baris).join('')}</ul></details>` : ''}` : '<p class="redup">Rekor tiap gerakan muncul di sini setelah latihan pertamamu.</p>'}</section>`;
+}
+function garisKecil(x) {
+  const t = x.titik.slice(-12), L = 64, T = 26;
+  if (t.length < 2) return '';
+  const min = Math.min(...t.map((v) => v.hasil)), maks = Math.max(...t.map((v) => v.hasil)), y = (v) => (maks === min ? T / 2 : 3 + ((maks - v) / (maks - min)) * (T - 6));
+  return `<svg class="garis-kecil" viewBox="0 0 ${L} ${T}" aria-hidden="true"><polyline points="${t.map((v, i) => `${3 + (i / (t.length - 1)) * (L - 6)},${y(v.hasil)}`).join(' ')}"/><circle cx="${L - 3}" cy="${y(t.at(-1).hasil)}" r="2.5"/></svg>`;
+}
+/** Langkah garis bantu yang enak dibaca: 1, 2, 5, 10, dan seterusnya. */
+function langkahSkala(rentang) {
+  const k = 10 ** Math.floor(Math.log10(rentang / 3));
+  return [1, 2, 5, 10].map((x) => x * k).find((x) => rentang / x <= 3.5);
+}
+function lembarGrafik(id) {
+  const x = K.perkembangan.find((v) => v.id === id), t = x.titik, L = 340, T = 170;
+  const maks = Math.max(...t.map((v) => v.hasil)) * 1.12, skala = langkahSkala(maks), lama = selisih(t[0].tanggal, t.at(-1).tanggal) || 1;
+  const px = (v) => 34 + (selisih(t[0].tanggal, v.tanggal) / lama) * (L - 48), py = (v) => 8 + (1 - v / maks) * (T - 8);
+  const garis = Array.from({ length: Math.floor(maks / skala) + 1 }, (_, i) => Math.round(i * skala * 10) / 10);
+  bukaLembar(x.nama, `<p>Rekormu ${n(x.rekor, 1)} ${x.satuan} sehari, pada ${tgl(x.pada, { day: 'numeric', month: 'long' })}.</p>
+    ${t.length > 1 ? `<p class="baca-titik" role="status"></p><svg class="grafik titik" viewBox="0 0 ${L} ${T + 22}" role="img" aria-label="Hasil ${esc(x.nama)} dari ${n(t[0].hasil, 1)} menjadi ${n(t.at(-1).hasil, 1)} ${x.satuan}">
+      ${garis.map((v) => `<path class="bantu" d="M34 ${py(v)}H${L}"/><text x="26" y="${py(v) + 4}" text-anchor="end">${n(v, 1)}</text>`).join('')}
+      <polyline points="${t.map((v) => `${px(v)},${py(v.hasil)}`).join(' ')}"/>
+      ${t.length <= 40 ? t.map((v) => `<circle class="${v.hasil === x.rekor ? 'rekor' : ''}" cx="${px(v)}" cy="${py(v.hasil)}" r="4"/>`).join('') : ''}<path class="tunjuk" d="M0 8V${T}"/>
+      <text x="34" y="${T + 18}">${tgl(t[0].tanggal)}</text><text x="${L - 14}" y="${T + 18}" text-anchor="end">${tgl(t.at(-1).tanggal)}</text></svg>` : '<p class="redup" style="margin-top:12px">Grafiknya muncul setelah gerakan ini kamu kerjakan dua kali.</p>'}
+    <table style="margin-top:18px"><tbody>${[...t].reverse().slice(0, 30).map((v) => `<tr><td>${tgl(v.tanggal, { weekday: 'long', day: 'numeric', month: 'long' })}</td><td>${n(v.hasil, 1)} ${x.satuan}${v.tanggal === x.pada ? ' <span class="redup">rekor</span>' : ''}</td></tr>`).join('')}</tbody></table>`);
+  const svg = $('svg.titik', lembar);
+  if (!svg) return;
+  const tunjuk = (v) => { $('.baca-titik', lembar).textContent = `${tgl(v.tanggal, { weekday: 'long', day: 'numeric', month: 'long' })}: ${n(v.hasil, 1)} ${x.satuan}`; $('.tunjuk', svg).setAttribute('transform', `translate(${px(v)} 0)`); };
+  const cari = (e) => { const r = svg.getBoundingClientRect(), k = ((e.clientX - r.left) / r.width) * L; tunjuk(t.reduce((a, v) => (Math.abs(px(v) - k) < Math.abs(px(a) - k) ? v : a))); };
+  svg.addEventListener('pointermove', cari); svg.addEventListener('pointerdown', cari);
+  tunjuk(t.at(-1));
 }
 
 function kalimatMakan() {
@@ -601,10 +762,12 @@ let jamHitung, lewatSelesai = null;
 function hitungMundur(detik, sebutan, tombol, selesai, lewatTetapSelesai = false) {
   lewatSelesai = lewatTetapSelesai ? selesai : null;
   const habis = Date.now() + detik * 1000, k = $('#istirahat');
+  let sebut = null;
   clearInterval(jamHitung);
   const detak = () => {
     const s = Math.ceil((habis - Date.now()) / 1000);
-    if (s <= 0) { hentikanHitung(); navigator.vibrate?.(200); selesai(); return; }
+    if (s <= 0) { hentikanHitung(); navigator.vibrate?.(200); bunyi('mulai'); selesai(); return; }
+    if (s <= 3 && s !== sebut) { sebut = s; bunyi('detak'); }
     $('b', k).textContent = `${sebutan} ${s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s} detik`}`;
   };
   k.innerHTML = `<div><b></b><button class="tautan" data-a="lewati">${tombol}</button></div>`;
@@ -641,7 +804,30 @@ function lembarTidur() {
     <p class="kecil redup">Di bawah 6 jam porsi latihan hari itu menjadi 85%, di bawah 5 jam menjadi 70%. Berlaku kalau latihannya belum dimulai.</p><button class="tombol utama penuh">Simpan tidur</button></form>
     ${t.seminggu.length > 1 ? `<div class="tidur" role="img" aria-label="Lama tidur ${t.seminggu.length} malam terakhir">${t.seminggu.map((x) => `<div>${n(x.menit / 60, 1)}<i class="${x.menit < 360 ? 'kurang' : ''}" style="height:${(x.menit / maks) * 88}px"></i>${HARI[new Date(x.tanggal + 'T12:00:00').getDay()]}</div>`).join('')}</div><p class="kecil redup">Rata-rata ${jamMenit(Math.round(rata))} semalam.</p>` : ''}`);
 }
+const latihan = buatLatihan({
+  d: $('#latihan'), keadaan: () => K, lakukan, n, esc, jumlah, beres: gerakBeres, berwaktu, kabari, selesai: () => { if (K?.profil) gambar(); },
+  isiHasil: (g, ke, hasil) => {
+    hasilUbah = { gerak: g.id, ke, hasil, langkah: g.satuan === 'km' ? 0.1 : g.satuan === 'detik' ? 5 : 1 };
+    lembarHasil(g.ujian ? g.nama : `${g.nama}, set ${ke + 1}`, g.ujian ? `Lawanmu sanggup ${n(g.total, 1)} ${g.satuan}. Berapa hasilmu?` : `Targetnya ${n(g.set[ke].target, 1)} ${g.satuan}. Berapa yang selesai?`, false);
+  },
+});
 const AKSI = {
+  ...latihan.aksi,
+  'lat-buka': () => { hentikanHitung(); latihan.aksi['lat-buka'](); },
+  bulan: (d) => { bulan += Number(d.d); gambar(); },
+  hari: (d) => lembarHari(d.h),
+  grafik: (d) => lembarGrafik(d.id),
+  bunyi: () => { aturBunyi(!bunyiNyala()); bunyi('quest'); gambar(); },
+  pengingat: lembarPengingat,
+  'ingat-terpasang': () => { ingatTerpasang(); gambar(); },
+  'berkas-kalender': () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([berkasKalender(jamPengingat())], { type: 'text/calendar' })); a.download = 'latihan-bangkit.ics';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    ingatTerpasang(); gambar();
+    kabari('Filenya ada di folder Download. Buka dengan aplikasi kalendermu.');
+  },
   tab: (d) => { tab = d.ke; history.replaceState(null, '', '#' + tab); gambar(); $('#isi').focus({ preventScroll: true }); },
   segarkan,
   wujud: () => {
@@ -683,7 +869,7 @@ const AKSI = {
     hasilUbah.hasil = Math.max(0, Math.round((hasilUbah.hasil + Number(d.d) * hasilUbah.langkah) * 10) / 10);
     $('output', lembar).textContent = n(hasilUbah.hasil, 1);
   },
-  'simpan-set': async () => { const { langkah, ...isi } = hasilUbah; if (await lakukan('quest/set', isi)) tutupLembar(); },
+  'simpan-set': async () => { const { langkah, ...isi } = hasilUbah; if (await lakukan('quest/set', isi)) { tutupLembar(); if (latihan.terbuka) latihan.sesudahSet(); } },
   'batal-set': async () => { const { langkah, ...isi } = hasilUbah; if (await lakukan('quest/set', { ...isi, hasil: null })) tutupLembar(); },
   tidur: lembarTidur,
   izin: () => lembarIzin(K.hari),

@@ -245,6 +245,102 @@ input[type=time] { width: 100%; min-height: 56px; padding: 10px 12px; background
 .langkah-tanya li::marker { font-weight: 700; color: var(--terang); }
 .langkah-tanya p { margin-bottom: 10px; }
 
+/* Sosok bayangan yang memperagakan gerakan */
+.peraga svg { display: block; width: 100%; height: 100%; }
+.peraga path { fill: var(--malam); stroke: none; }
+.peraga .tepi { fill: none; stroke: var(--terang); stroke-width: 3; stroke-linejoin: round; }
+.peraga .sorot { fill: var(--aksen); }
+.peraga .jauh .tepi { stroke: color-mix(in srgb, var(--terang) 45%, var(--malam)); }
+.peraga .jauh .sorot { fill: color-mix(in srgb, var(--aksen) 50%, var(--malam)); }
+.peraga .mata { fill: var(--es); }
+.peraga .lantai, .peraga .benda path, .peraga .beban { fill: none; stroke: var(--sekat); stroke-width: 2; stroke-linecap: round; }
+.peraga .benda path { stroke: var(--redup); stroke-width: 3; }
+.peraga .beban { stroke: var(--es); stroke-width: 4; }
+.peraga svg text { font-size: 9px; }
+.gerak .peraga { height: 170px; margin: 4px 0 10px; }
+
+/* Panduan latihan layar penuh */
+#latihan { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; background: var(--malam); overflow: hidden; }
+#latihan > div:first-child { height: 100%; max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; padding: calc(10px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom)); }
+#latihan header { display: flex; align-items: center; justify-content: space-between; }
+#latihan header p { color: var(--redup); }
+#latihan .tutup { margin: 0 -8px; display: grid; place-items: center; }
+#latihan .tutup svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#latihan .ruas-quest { margin: 8px 0 0; flex: none; }
+#latihan .ruas-quest i.kini { box-shadow: 0 0 0 1px var(--malam), 0 0 0 2px var(--terang); }
+.panggung { flex: 1; min-height: 0; display: grid; }
+.panggung .peraga { min-height: 0; height: 100%; padding: 10px 0; }
+.panggung .redupkan { opacity: .5; }
+.kata { text-align: center; }
+.kata h2 { font-size: 34px; line-height: 1.1; font-stretch: 75%; }
+.kata .ket { margin-top: 6px; color: var(--redup); }
+.kata .cara { display: block; margin-top: 6px; font-size: 14px; line-height: 1.4; }
+.raksasa { font-size: clamp(88px, 21dvh, 176px); line-height: .9; font-weight: 700; font-stretch: 55%; margin: 14px 0 20px; text-shadow: 0 0 44px var(--aksen); }
+.raksasa small { display: block; font-size: 17px; line-height: 1.3; font-weight: 500; font-stretch: 95%; margin-top: 8px; text-shadow: none; }
+.bawah .tombol.utama { min-height: 68px; font-size: 20px; }
+.sisa-waktu { height: 4px; background: var(--sekat); margin-bottom: 14px; }
+.sisa-waktu i { display: block; height: 100%; background: var(--terang); }
+.kecil-kecil { display: flex; justify-content: space-between; min-height: 48px; padding-top: 4px; }
+.kecil-kecil > :only-child { margin: 0 auto; }
+#latihan [data-fase=akhir] { overflow-y: auto; }
+#latihan [data-fase=hasil] .panggung { flex: 0 0 24px; }
+#latihan [data-fase=hasil] .bawah { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#latihan [data-fase=hasil] .raksasa { font-size: 88px; margin-bottom: 14px; }
+#latihan ul.hasil { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#latihan [data-fase=hasil] .bawah .tombol { flex: none; }
+#latihan [data-fase=hasil] .kecil-kecil { display: none; }
+#latihan .bawah h3 { text-align: center; margin-bottom: 12px; }
+.rasa { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rasa .tombol { min-height: 60px; }
+ul.hasil { margin-bottom: 18px; }
+ul.hasil > li { padding: 11px 0; }
+#latihan #kabar { bottom: auto; top: calc(70px + env(safe-area-inset-top)); }
+@media (max-height: 640px) { .kata .cara { display: none; } .raksasa { margin: 8px 0 12px; } .kata h2 { font-size: 28px; } .bawah .tombol.utama { min-height: 56px; } }
+
+/* Kabar dari Sistem */
+#sistem { inset: calc(64px + env(safe-area-inset-top)) auto auto 50%; transform: translateX(-50%); width: min(360px, 90vw); margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; pointer-events: none; }
+#sistem .jendela { padding: 16px 20px; text-align: center; animation: buka .4s var(--lekuk); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--aksen) 70%, transparent)); }
+#sistem h3 { font-size: 20px; font-stretch: 85%; }
+#sistem p { color: var(--redup); }
+#sistem p:first-of-type { color: var(--es); }
+
+/* Kalender latihan */
+.geser-bulan { display: flex; margin-right: -10px; }
+.geser-bulan button { width: 44px; height: 44px; background: none; border: 0; color: var(--es); font: 300 30px/1 Saira, sans-serif; cursor: pointer; }
+.geser-bulan button:disabled { color: var(--sekat); cursor: default; }
+.kalender { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
+.kalender small { text-align: center; font-size: 13px; color: var(--redup); }
+.kalender > span, .kalender > button { display: grid; place-items: center; height: 44px; padding: 0; background: none; border: 1px solid transparent; color: var(--redup); font: 500 16px/1 Saira, sans-serif; font-stretch: 85%; }
+.kalender > button { cursor: pointer; }
+.kalender .rencana, .arti .rencana { border: 1px solid var(--sekat); }
+.kalender .sebagian, .kalender .beres, .kalender .izin { color: var(--es); }
+.beres.latihan:is(.kalender *, .arti *) { background: var(--aksen); color: #fff; }
+.sebagian:is(.kalender *, .arti *) { background: linear-gradient(0deg, color-mix(in srgb, var(--aksen) 65%, var(--palung)) 50%, var(--palung) 50%); }
+.beres.pulih:is(.kalender *, .arti *) { box-shadow: inset 0 -3px var(--terang); background: var(--palung); }
+.izin:is(.kalender *, .arti *) { border: 1px dashed var(--redup); }
+.bolos:is(.kalender *, .arti *) { color: var(--bahaya); border: 1px solid var(--bahaya); background: linear-gradient(to top left, transparent calc(50% - 1px), var(--bahaya) 50%, transparent calc(50% + 1px)); }
+.kalender .bolos { color: var(--es); text-shadow: 0 0 4px var(--malam), 0 0 4px var(--malam); }
+.kalender > .kini { outline: 2px solid var(--es); outline-offset: -1px; color: var(--es); }
+.arti { list-style: none; padding: 0; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--redup); }
+.arti li { display: flex; align-items: center; gap: 7px; }
+.arti i { width: 15px; height: 15px; }
+
+/* Rekor dan perkembangan */
+.ubah { color: var(--terang); }
+.baris .satuan { display: inline; margin-left: 4px; font-size: 13px; font-weight: 400; font-stretch: 95%; }
+.garis-kecil { width: 64px; height: 26px; flex: none; }
+.garis-kecil polyline, .titik polyline { fill: none; stroke: var(--terang); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.garis-kecil circle { fill: var(--es); }
+.titik { touch-action: pan-y; }
+.titik .bantu { stroke: var(--sekat); }
+.titik circle { fill: var(--terang); stroke: var(--malam); stroke-width: 2; }
+.titik circle.rekor { fill: var(--es); r: 5.5px; }
+.titik .tunjuk { stroke: var(--redup); stroke-dasharray: 2 4; }
+.baca-titik { margin: 16px 0 6px; font-weight: 600; }
+.ingat { border-left: 3px solid var(--terang); padding: 2px 0 2px 16px; }
+.ingat .tombol { margin-top: 12px; }
+a.tombol { text-decoration: none; }
+
 /* Bilah demo. Sisi kanan bawah sengaja kosong: di sana Netlify menaruh lencananya, yang tadinya menutupi menu. */
 .demo { max-width: 540px; margin: 0 auto; padding: 12px 18px 0; font-size: 14px; line-height: 1.35; color: var(--redup); }
 .lompat { position: fixed; inset: auto 0 0; z-index: 5; height: 68px; padding: 11px 10px; background: var(--malam); border-top: 1px solid var(--sekat); }

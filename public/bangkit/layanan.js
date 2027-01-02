@@ -461,7 +461,8 @@ export class Layanan {
       wujud: { terbuka: wujud, jalan }, rank, daftarRank: A.RANK, terbaik: t, pola: POLA, alat: ALAT, longgar: A.LONGGAR,
       atribut: A.atribut({ quest, rekap, tanggal }),
       rentetan: A.rentetan({ quest, hari: profil.hari, mulai: profil.mulai, tanggal }),
-      quest: { ...questHari, gerak: questHari.gerak.map((g) => ({ ...g, caranya: VARIASI[g.cara === 'lutut' && g.id === 'push' ? 'lutut' : g.cara === 'jalan' && g.id === 'lari' ? 'jalan' : g.id]?.cara })), beres: A.questBeres(questHari) },
+      quest: { ...questHari, gerak: questHari.gerak.map((g) => ({ ...g, caranya: VARIASI[A.idGerak(g)]?.cara, peraga: A.idGerak(g) })), beres: A.questBeres(questHari), exp: A.expQuest(questHari) },
+      riwayat: A.riwayatHari({ quest, mulai: profil.mulai, tanggal, potong: hukum.potong }), perkembangan: A.perkembangan(quest, tanggal), hadiah: A.EXP,
       hukuman: {
         ancaman: hukum.ancaman, segel: hukum.segel, beruntun: hukum.beruntun, aturan: A.HUKUMAN, sisaHalangan: this.#sisaHalangan(),
         daftar: [...hukum.potong].filter(([h]) => A.selisihHari(h, tanggal) <= 7).map(([h, exp]) => ({ tanggal: h, exp })),

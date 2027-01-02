@@ -349,3 +349,4 @@ nav { bottom: 68px; }
 main { padding-bottom: 176px; }
 #istirahat { bottom: 133px; }
 #kabar { bottom: 152px; }
+#latihan > div:first-child { padding-bottom: 64px; }

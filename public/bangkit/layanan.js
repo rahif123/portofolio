@@ -69,7 +69,7 @@ export class Layanan {
     const q = this.g.quest(this.hari);
     if (!q) return this.siapkanHari();
     if (!q.selesai && !q.ujian && !A.adaHasil(q)) {
-      this.g.simpanQuest({ ...this.#questBaru(q.gerak.find((g) => g.id === 'penalti')?.total ?? 0), izin: q.izin });
+      this.g.simpanQuest({ ...this.#questBaru(q.gerak.find((g) => g.id === 'penalti')?.total ?? 0), izin: q.izin, tambahan: q.tambahan });
     } else this.g.simpanQuest({ ...q, gizi: this.gizi() });
   }
 
@@ -152,6 +152,33 @@ export class Layanan {
     if (q.selesai && !q.ujian && t?.tanggal === q.tanggal) this.#tutupQuest(baru, q.rasa, t);
   }
 
+  // ---------- quest tambahan ----------
+
+  #tawaran(q) {
+    const profil = this.profil(), makan = this.g.semuaMakan(), gizi = this.gizi(), kg = this.kg(), d = this.jam();
+    const ramal = A.ramalKalori({ makan, tanggal: this.hari, gizi, jam: d.getHours() + d.getMinutes() / 60 });
+    // sedang menaikkan berat, kurang makan, sakit, atau sudah malam: jangan menyuruh membakar kalori
+    const jangan = q.tambahan || (q.ujian && !q.selesai) || q.izin === 'sakit' || q.rasa === 'nyeri' || d.getHours() >= 21
+      || A.arahTujuan(profil, kg) === 'naik' || A.bmi(kg, profil.tinggi) < 18.5 || A.kurangMakan(A.rekapMakan(makan), gizi, this.hari);
+    const basket = q.gerak.find((g) => g.id === 'basket' && !g.ganti);
+    return { ramal, tawaran: jangan ? null : A.tawaranTambahan({ ramal, gizi, kg, pulih: q.jenis !== 'latihan', terbakar: basket ? A.hasilGerak(basket) * A.kkalBasket(kg) : 0 }) };
+  }
+  /** aksi: 'ambil' (dengan jenis), 'selesai', 'batal', atau 'lewat'. Tidak menyentuh latihan hari itu, jadi melewatkannya tidak berakibat apa-apa. */
+  tambahan({ aksi, jenis }) {
+    const q = this.siapkanHari(), t = q.tambahan;
+    if (aksi === 'ambil') {
+      const pilih = this.#tawaran(q).tawaran?.pilihan.find((p) => p.jenis === jenis);
+      if (!pilih) throw new Salah('Quest tambahan itu sudah tidak ditawarkan.');
+      q.tambahan = { ...pilih, selesai: false };
+    } else if (aksi === 'lewat') {
+      if (!t) q.tambahan = { lewat: true };
+    } else if (aksi === 'selesai' || aksi === 'batal') {
+      if (!t?.menit) throw new Salah('Belum ada quest tambahan yang diambil.');
+      if (aksi === 'selesai') t.selesai = true; else delete q.tambahan;
+    } else throw new Salah('Pilihan itu tidak dikenal.');
+    this.g.simpanQuest(q);
+  }
+
   #tutupQuest(q, rasa, sebelum) {
     const { porsi: lama, kurangMakan } = sebelum ?? { porsi: this.g.ambil('porsi'), kurangMakan: A.kurangMakan(A.rekapMakan(this.g.semuaMakan()), q.gizi, q.tanggal) };
     this.g.simpan('sebelumTutup', { tanggal: q.tanggal, porsi: lama, kurangMakan });
@@ -206,7 +233,7 @@ export class Layanan {
     const q = this.siapkanHari();
     if (!q.ujian || q.selesai) return;
     if (A.adaHasil(q)) throw new Salah('Ujiannya sudah dimulai. Akhiri saja kalau tidak sanggup melanjutkan.');
-    this.g.simpanQuest(this.#questBaru(q.gerak.find((g) => g.id === 'penalti')?.total ?? 0));
+    this.g.simpanQuest({ ...this.#questBaru(q.gerak.find((g) => g.id === 'penalti')?.total ?? 0), tambahan: q.tambahan });
   }
 
   // ---------- tidur ----------
@@ -476,6 +503,7 @@ export class Layanan {
       quest: { ...questHari, gerak: questHari.gerak.map((g) => ({ ...g, caranya: VARIASI[A.idGerak(g)]?.cara, peraga: A.idGerak(g) })), beres: A.questBeres(questHari), exp: A.expQuest(questHari) },
       basket: { menit: questHari.gerak.find((g) => g.id === 'basket')?.set[0].hasil ?? null, ganti: (questHari.gerak.find((g) => g.id === 'basket')?.ganti ?? A.digantiBasket(questHari))?.nama ?? null,
         boleh: !questHari.ujian || questHari.selesai, kkal: A.kkalBasket(kg) },
+      tambahan: { ...this.#tawaran(questHari), diambil: questHari.tambahan?.menit ? { ...questHari.tambahan, caranya: VARIASI[questHari.tambahan.jenis].cara } : null },
       riwayat: A.riwayatHari({ quest, mulai: profil.mulai, tanggal, potong: hukum.potong }), perkembangan: A.perkembangan(quest, tanggal), hadiah: A.EXP,
       hukuman: {
         ancaman: hukum.ancaman, segel: hukum.segel, beruntun: hukum.beruntun, aturan: A.HUKUMAN, sisaHalangan: this.#sisaHalangan(),

@@ -103,6 +103,11 @@ function peristiwa(lama, naik) {
   const rampung = K.quest.gerak.filter((g) => gerakBeres(g) && (dulu.has(g.id) ? !gerakBeres(dulu.get(g.id)) : g.id === 'basket'));
   const rekor = K.perkembangan.filter((x) => x.baru && !lama.perkembangan.find((y) => y.id === x.id)?.baru);
   const beres = K.quest.beres && !lama.quest.beres, exp = K.quest.exp - lama.quest.exp;
+  const t = K.tambahan, usai = t.diambil?.selesai && !lama.tambahan.diambil?.selesai, muncul = t.tawaran && !lama.tambahan.tawaran && !lama.tambahan.diambil;
+  if (usai) sistem('Quest tambahan selesai', [`+${K.hadiah.gerak} EXP`, `Kira-kira ${n(t.diambil.kkal)} kkal terbakar.`]);
+  // angka kalorinya dibiarkan terlihat dulu sebelum tertutup pemberitahuan
+  else if (muncul) setTimeout(() => { if (K.tambahan?.tawaran) { sistem('Quest tambahan', [`Hari ini bakal lewat kira-kira ${n(K.tambahan.tawaran.lebih)} kkal.`]); if (!$('#naik').open) bunyi('mulai'); } }, 1500);
+  if (usai && !naik) return bunyi('gerak');
   if ((beres && !latihan.terbuka) || (!beres && (rampung.length || rekor.length))) {
     sistem(beres ? 'Quest selesai' : rampung.length ? `${rampung[0].nama} selesai` : 'Rekor baru', [
       ...(exp > 0 ? [`+${exp} EXP`] : []), ...(rampung.some((g) => g.id === 'penalti') ? ['EXP-mu tidak jadi dipotong.'] : []),
@@ -395,6 +400,8 @@ function halQuest() {
 
   ${latihan && !terkunci && !q.ujian ? '<p class="kecil redup" style="margin-top:18px">Kalau hasilnya kurang dari target, ketuk kotaknya sekali lagi untuk mengubah jumlahnya. Berhenti kalau dada nyeri, pusing, atau sendi sakit.</p>' : ''}
 
+  ${bagianTambahan(false)}
+
   ${bagianBasket()}
 
   ${bagianUjian()}
@@ -487,24 +494,48 @@ function lembarGrafik(id) {
 function kalimatMakan() {
   const { asupan: a, gizi: g } = K, sisa = g.kkal - a.kkal;
   if (K.kurangMakan) return 'Beberapa hari ini kamu makan jauh di bawah kebutuhan, jadi kenaikan porsi latihan ditahan dulu.';
+  if (K.tambahan.tawaran && sisa > 0) return `Sisa ${n(sisa)} kkal, tetapi hari ini kemungkinan sampai ${n(K.tambahan.ramal.total)}.`;
   if (sisa > g.kkal * K.longgar) return `Masih ada ${n(sisa)} kkal untuk hari ini${K.quest.jenis === 'latihan' ? ', dan tubuhmu butuh itu untuk latihan' : ''}.`;
   if (sisa >= -g.kkal * K.longgar) return 'Sudah pas dengan kebutuhanmu hari ini.';
   return `Lewat ${n(-sisa)} kkal dari kebutuhan. Yang dinilai rata-rata seminggu, jadi besok cukup makan seperti biasa.`;
 }
 
+/** Ditawarkan saat makan hari ini kelihatannya bakal kelebihan. Di halaman Quest hanya muncul sesudah diambil. */
+function bagianTambahan(tawarkan) {
+  const { tawaran: w, ramal: r, diambil: t } = K.tambahan;
+  const sosok = (jenis) => `<div class="peraga" data-peraga="${jenis}" data-pola="lari"></div>`;
+  if (t) {
+    return `<section class="tambahan"><h2>Quest tambahan</h2>${t.selesai ? `<p>${esc(t.nama)} ${t.menit} menit selesai, kira-kira ${n(t.kkal)} kkal terbakar.</p>`
+      : `<p>${esc(t.nama)} ${t.menit} menit, kira-kira ${n(t.kkal)} kkal.</p>${sosok(t.jenis)}<p class="kecil redup">${esc(t.caranya)}</p>
+      <div class="deret"><button class="tombol utama" data-a="tambahan-mulai">Mulai ${t.menit} menit</button><button class="tombol sunyi" data-a="tambahan" data-x="selesai">Sudah selesai</button></div>
+      <p><button class="tautan" data-a="tambahan" data-x="batal">Tidak jadi</button></p>`}</section>`;
+  }
+  if (!w || !tawarkan) return '';
+  const ke = ['', '', 'kedua', 'ketiga', 'keempat'][r.n] ?? `ke-${r.n}`, nanti = Object.keys(r.nanti);
+  return `<section class="tambahan"><h2>Bakal lewat ${n(w.lebih)} kkal</h2>
+    <p>Baru makan ${ke}, sudah ${n(r.kkal)} kkal. ${nanti.length ? `Ditambah ${nanti.map((j) => WAKTU[j].toLowerCase()).join(' dan ')} seperti biasanya, jadinya ${n(r.total)}.` : 'Kebutuhanmu hari ini sudah lewat.'}</p>
+    ${sosok('jalan')}
+    <div class="deret">${w.pilihan.map((p, i) => `<button class="tombol ${i ? 'sunyi' : 'utama'}" data-a="tambahan" data-x="ambil" data-j="${p.jenis}">${esc(p.nama)}<small>${p.menit} menit, ±${n(p.kkal)} kkal</small></button>`).join('')}</div>
+    <p class="kecil redup">Ini membakar sebagian saja, dan itu cukup.${r.nanti.malam ? ' Tetap makan malam, porsinya secukupnya.' : ''} Dilewati juga tidak ada hukuman.</p>
+    <p><button class="tautan" data-a="tambahan" data-x="lewat">Lewati hari ini</button></p></section>`;
+}
+
 function halMakan() {
   const { asupan: a, gizi: g } = K;
-  const skala = Math.max(g.kkal * 1.25, a.kkal);
+  const ramal = K.tambahan.tawaran ? K.tambahan.ramal.total : 0;       // hanya digambar kalau bakal kelebihan
+  const skala = Math.max(g.kkal * 1.25, a.kkal, ramal);
   const makro = (nama, x, dari) => `<div><b>${n(x)} g</b><span class="kecil redup">${nama}${dari ? ` / ${dari}` : ''}</span></div>`;
   return `
   <section><h1>Makan hari ini</h1>
     <p class="angka" style="margin-top:16px">${n(a.kkal)}<small>dari ${n(g.kkal)} kkal</small></p>
-    <div class="ukur" role="img" aria-label="${n(a.kkal)} dari ${n(g.kkal)} kkal"><i style="width:${(a.kkal / skala) * 100}%"></i><u style="left:${((g.kkal * (1 - K.longgar)) / skala) * 100}%;width:${((g.kkal * 2 * K.longgar) / skala) * 100}%"></u></div>
+    <div class="ukur" role="img" aria-label="${n(a.kkal)} dari ${n(g.kkal)} kkal${ramal ? `, diperkirakan ${n(ramal)}` : ''}">${ramal > a.kkal ? `<s style="left:${(a.kkal / skala) * 100}%;width:${((ramal - a.kkal) / skala) * 100}%"></s>` : ''}<i style="width:${(a.kkal / skala) * 100}%"></i><u style="left:${((g.kkal * (1 - K.longgar)) / skala) * 100}%;width:${((g.kkal * 2 * K.longgar) / skala) * 100}%"></u></div>
     <p>${kalimatMakan()}</p>
     <div class="makro">${makro('protein', a.protein, `${g.protein} g`)}${makro('karbohidrat', a.karbo)}${makro('lemak', a.lemak)}</div>
     <div class="deret"><button class="tombol utama" style="flex-basis:100%" data-a="foto-makan" data-dari="kamera">Foto makanan</button>
       ${DEMO ? '' : '<button class="tombol sunyi" data-a="foto-makan" data-dari="galeri">Pilih dari galeri</button><button class="tombol sunyi" data-a="tulis-makan">Tulis saja</button>'}</div>
   </section>
+
+  ${bagianTambahan(true)}
 
   <section><h2>Sudah dimakan</h2>${K.makan.length ? `<ul class="daftar">${K.makan.map(barisMakan).join('')}</ul>` : `<p class="redup">Belum ada catatan. Foto makananmu sebelum dimakan, lalu ${HP ? 'tanyakan kalorinya ke Claude' : 'kalorinya dihitung sendiri'}.</p>`}</section>
 
@@ -865,6 +896,8 @@ const AKSI = {
   lewati: () => { hentikanHitung(); if (lewatSelesai) { const s = lewatSelesai; lewatSelesai = null; s(); } },
   'ubah-profil': () => bukaLembar('Profil dan jadwal', formProfil(K.profil)),
 
+  tambahan: (d) => { hentikanHitung(); return lakukan('quest/tambahan', { aksi: d.x, jenis: d.j }); },
+  'tambahan-mulai': () => { const t = K.tambahan.diambil; hitungMundur(t.menit * 60, t.nama, 'Batal', () => lakukan('quest/tambahan', { aksi: 'selesai' })); },
   basket: lembarBasket,
   'basket-menit': (d) => {
     menitBasket = d.m ? Number(d.m) : Math.min(300, Math.max(5, menitBasket + Number(d.d)));

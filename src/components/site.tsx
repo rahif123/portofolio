@@ -24,7 +24,7 @@ import { Letter } from "./letter";
 import { Model } from "./model";
 import { Sky } from "./sky";
 import { TsumiiMischief, TsumiiPlay, TsumiiVideo, TsumiiWorld } from "./tsumii";
-import { BangkitDemo } from "./bangkit";
+import { BangkitDemo, BangkitVideo } from "./bangkit";
 import { CatsDemo, CatsResults } from "./walkers";
 import { ChiliResults, Forecast, Patterns } from "./chili";
 import { DownloadIcon, SocialIcon } from "./icons";
@@ -280,7 +280,12 @@ export function CaseStudy({ lang: l, slug }: { lang: Lang; slug: string }) {
         </header>
         {isLeaf && <LeafDemo lang={l} />}
         {isCats && <CatsDemo lang={l} />}
-        {p.slug === BANGKIT && <BangkitDemo lang={l} />}
+        {p.slug === BANGKIT && (
+          <>
+            <BangkitVideo lang={l} />
+            <BangkitDemo lang={l} />
+          </>
+        )}
         {p.slug === TSUMII && (
           <>
             <TsumiiWorld lang={l} />

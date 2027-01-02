@@ -461,6 +461,49 @@ export function kurangMakan(rekap, gizi, tanggal) {
   return h.length >= 2 && h.reduce((a, b) => a + b, 0) / h.length < gizi.kkal * 0.75;
 }
 
+// ---------- quest tambahan: hari yang kelihatannya bakal kelebihan makan ----------
+
+const BATAS_JAM = { sarapan: 10.5, siang: 15, malam: 22 };
+/** Kalori di atas kebutuhan istirahat, per kg berat per jam: jalan cepat 4,3 MET, shadow boxing 5,8 MET. */
+export const TAMBAHAN = { jalan: { nama: 'Jalan cepat', met: 3.3, min: 15, maks: 45 }, tinju: { nama: 'Shadow boxing', met: 4.8, min: 10, maks: 30 } };
+
+/**
+ * Perkiraan kalori sampai malam: yang sudah dicatat ditambah waktu makan yang belum, menurut kebiasaan dua minggu terakhir.
+ * Waktu makan yang jamnya sudah lewat atau sudah didahului makan berikutnya dianggap tidak jadi.
+ */
+export function ramalKalori({ makan, tanggal, gizi, jam }) {
+  const utama = Object.keys(BATAS_JAM), hari = {};
+  for (const m of makan) {
+    const s = selisihHari(m.tanggal, tanggal);
+    if (m.status !== 'jadi' || s < 0 || s > 14) continue;
+    const h = (hari[m.tanggal] ??= { n: 0, kkal: 0 }), kkal = jumlahItem(m.item).kkal;
+    h.n++; h.kkal += kkal; h[m.jenis] = (h[m.jenis] ?? 0) + kkal;
+  }
+  const kini = hari[tanggal] ?? { n: 0, kkal: 0 }, lalu = Object.entries(hari).filter(([t, h]) => t !== tanggal && h.n >= 2).map(([, h]) => h);
+  const rata = (x) => x.reduce((a, b) => a + b, 0) / x.length;
+  const biasa = (j) => { const x = lalu.filter((h) => h[j]).map((h) => h[j]); return x.length >= 3 ? rata(x) : gizi.kkal * 0.3; };
+  const nanti = {};
+  utama.forEach((j, i) => { if (!utama.slice(i).some((k) => kini[k]) && jam < BATAS_JAM[j]) nanti[j] = Math.round(biasa(j)); });
+  // camilan tidak tiap hari, jadi dirata-rata termasuk hari tanpa camilan
+  if (!kini.camilan && jam < 17.5 && lalu.length >= 3) { const c = Math.round(rata(lalu.map((h) => h.camilan ?? 0))); if (c) nanti.camilan = c; }
+  const total = kini.kkal + Object.values(nanti).reduce((a, b) => a + b, 0);
+  return { n: kini.n, kkal: kini.kkal, nanti, total, lebih: total - gizi.kkal };
+}
+
+/**
+ * Olahraga ringan yang ditawarkan mulai makan kedua, kalau setengah kebutuhan sudah lewat dan hari itu bakal kelebihan.
+ * Sengaja hanya membakar sekitar setengah kelebihannya dan dibatasi waktunya: olahraga bukan hukuman karena makan.
+ */
+export function tawaranTambahan({ ramal, gizi, kg, pulih = false, terbakar = 0 }) {
+  const lebih = Math.round((ramal.lebih - terbakar) / 10) * 10;
+  if (ramal.n < 2 || ramal.kkal <= gizi.kkal / 2 || lebih < Math.max(100, gizi.kkal * 0.05)) return null;
+  const pilihan = Object.entries(TAMBAHAN).filter(([id]) => !pulih || id === 'jalan').map(([jenis, t]) => {
+    const per = (t.met * kg) / 60, menit = jepit(Math.round(lebih / 2 / per / 5) * 5, t.min, pulih ? Math.min(30, t.maks) : t.maks);
+    return { jenis, nama: t.nama, menit, kkal: Math.round((menit * per) / 10) * 10 };
+  });
+  return { lebih, pilihan };
+}
+
 // ---------- EXP, level, rank ----------
 // EXP dihitung ulang dari catatan, tidak disimpan. Menghapus catatan otomatis menghapus EXP-nya.
 
@@ -468,7 +511,7 @@ export const EXP = { gerak: 20, quest: 40, pulih: 30, makan: 5, kalori: 25, cek:
 
 /** EXP dari satu quest saja, tanpa makan dan hukuman. Basket bernilai satu gerakan, juga di hari pemulihan. */
 export const expQuest = (q) => q.gerak.filter((g) => g.id !== 'penalti' && (q.jenis === 'latihan' || g.id === 'basket') && gerakBeres(g)).length * EXP.gerak
-  + (questBeres(q) ? (q.jenis === 'latihan' ? EXP.quest : EXP.pulih) : 0) + (menangUjian(q) ? UJIAN.menang : 0);
+  + (questBeres(q) ? (q.jenis === 'latihan' ? EXP.quest : EXP.pulih) : 0) + (menangUjian(q) ? UJIAN.menang : 0) + (q.tambahan?.selesai ? EXP.gerak : 0);
 
 export function hitungExp({ quest, rekap, cek, tanggal, potong = new Map() }) {
   const hariCek = new Set(cek.map((c) => c.tanggal));

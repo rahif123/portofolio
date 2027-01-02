@@ -100,7 +100,7 @@ const gerakBeres = (g) => (g.ujian ? jumlah(g) > 0 : jumlah(g) >= g.total);
 function peristiwa(lama, naik) {
   if (!lama?.quest || lama.quest.tanggal !== K.quest.tanggal) return;
   const dulu = new Map(lama.quest.gerak.map((g) => [g.id, g])), terisi = (q) => q.gerak.reduce((a, g) => a + g.set.filter((s) => s.hasil > 0).length, 0);
-  const rampung = K.quest.gerak.filter((g) => gerakBeres(g) && dulu.has(g.id) && !gerakBeres(dulu.get(g.id)));
+  const rampung = K.quest.gerak.filter((g) => gerakBeres(g) && (dulu.has(g.id) ? !gerakBeres(dulu.get(g.id)) : g.id === 'basket'));
   const rekor = K.perkembangan.filter((x) => x.baru && !lama.perkembangan.find((y) => y.id === x.id)?.baru);
   const beres = K.quest.beres && !lama.quest.beres, exp = K.quest.exp - lama.quest.exp;
   if ((beres && !latihan.terbuka) || (!beres && (rampung.length || rekor.length))) {
@@ -349,6 +349,13 @@ function bagianUjian() {
     ${u.halangan ? `<p class="redup" style="margin-top:8px">${esc(u.halangan)}</p>` : `<p style="margin-top:14px"><button class="tombol utama penuh" data-a="ujian">Hadapi ${LAWAN[berikut]}</button></p>`}</section>`;
 }
 
+function bagianBasket() {
+  const b = K.basket, pulih = K.quest.jenis !== 'latihan';
+  if (b.menit !== null || !b.boleh) return '';
+  return `<section><h2>Main basket hari ini?</h2><p>${b.ganti ? `Kalau cuacanya bagus dan kamu main, ${esc(b.ganti.toLowerCase())} hari ini tidak perlu dikerjakan.${pulih ? ' Ini hari pemulihan, jadi mainlah santai.' : K.quest.selesai ? '' : ' Latihan kekuatannya tetap menunggu.'}` : 'Basketmu dihitung sebagai tambahan.'} Catat lamanya sesudah selesai main.</p>
+    <p style="margin-top:14px"><button class="tombol sunyi penuh" data-a="basket" data-f="basket">Catat basket</button></p></section>`;
+}
+
 function kepalaUjian(q) {
   const sisa = Math.ceil((1 - K.ujian.serangan) * 100);
   return `<div class="lawan"><h2>${LAWAN[q.ujian.lawan] ?? LAWAN.S}</h2>${batang(sisa)}<p><span>${q.selesai ? (K.ujian.menang ? 'Kalah olehmu' : 'Masih berdiri') : 'Nyawa lawan'}</span><span>${sisa}%</span></p></div>
@@ -377,7 +384,7 @@ function halQuest() {
     return `<div class="gerak ${beres ? 'beres' : ''} ${g.id === 'penalti' ? 'penalti' : ''}">
       <div class="kepala"><h3>${esc(g.nama)}</h3><b>${n(jumlah(g), 1)}/${n(g.total, 1)} ${g.satuan === 'kali' ? '' : g.satuan === 'detik' ? 'dtk' : g.satuan}</b></div>
       ${g.id === 'penalti' ? '<p class="kecil redup">Kamu bolos latihan kemarin. Selesaikan ini supaya EXP-mu tidak dipotong dan hari beruntunmu tidak putus.</p>' : ''}
-      <div class="sets">${g.set.map((s, i) => `<button class="set ${s.hasil === null ? '' : s.hasil >= s.target ? 'isi' : 'kurang'}" data-a="set" data-g="${g.id}" data-i="${i}" data-f="${g.id}-${i}" ${terkunci ? 'disabled' : ''} aria-pressed="${s.hasil !== null}" aria-label="${esc(g.nama)} set ${i + 1}, target ${n(s.target, 1)} ${g.satuan}${s.hasil !== null ? `, tercatat ${n(s.hasil, 1)}` : ''}">${g.ujian && s.hasil === null ? `<small>${g.satuan === 'km' ? 'Catat jarak' : `Mulai ${K.ujian.menit} menit`}</small>` : n(s.hasil ?? s.target, 1)}</button>`).join('')}</div>
+      <div class="sets">${g.set.map((s, i) => `<button class="set ${s.hasil === null ? '' : s.hasil >= s.target ? 'isi' : 'kurang'}" data-a="set" data-g="${g.id}" data-i="${i}" data-f="${g.id}-${i}" ${terkunci && g.id !== 'basket' ? 'disabled' : ''} aria-pressed="${s.hasil !== null}" aria-label="${esc(g.nama)} set ${i + 1}, target ${n(s.target, 1)} ${g.satuan}${s.hasil !== null ? `, tercatat ${n(s.hasil, 1)}` : ''}">${g.ujian && s.hasil === null ? `<small>${g.satuan === 'km' ? 'Catat jarak' : `Mulai ${K.ujian.menit} menit`}</small>` : n(s.hasil ?? s.target, 1)}</button>`).join('')}</div>
       ${g.caranya ? `<details id="d-${g.id}"><summary>Cara melakukannya</summary><div class="peraga" data-peraga="${g.peraga}" data-pola="${g.pola}"></div><p class="kecil redup">${esc(g.caranya)}</p></details>` : ''}
     </div>`;
   }).join('')}
@@ -387,6 +394,8 @@ function halQuest() {
   ${latihan && !terkunci && !q.gerak.some((g) => g.id !== 'penalti' && jumlah(g) > 0) ? `<p style="margin-top:10px"><button class="tautan" data-a="${q.ujian ? 'batal-ujian' : 'izin'}">${q.ujian ? 'Mundur, latihan biasa saja' : 'Tidak bisa latihan hari ini?'}</button></p>` : ''}
 
   ${latihan && !terkunci && !q.ujian ? '<p class="kecil redup" style="margin-top:18px">Kalau hasilnya kurang dari target, ketuk kotaknya sekali lagi untuk mengubah jumlahnya. Berhenti kalau dada nyeri, pusing, atau sendi sakit.</p>' : ''}
+
+  ${bagianBasket()}
 
   ${bagianUjian()}
 
@@ -787,6 +796,19 @@ function lembarHasil(judul, tanya, bisaKosong) {
     ${hasilUbah.langkah === 5 ? '' : `<div class="chip" style="justify-content:center;margin:-6px 0 20px"><button data-a="hasil" data-d="-10">−${n(hasilUbah.langkah * 10)}</button><button data-a="hasil" data-d="10">+${n(hasilUbah.langkah * 10)}</button></div>`}
     <div class="deret">${bisaKosong ? '<button class="tombol sunyi" data-a="batal-set">Kosongkan</button>' : ''}<button class="tombol utama" data-a="simpan-set">Simpan</button></div>`);
 }
+let menitBasket = 60;
+const kkalBasket = () => `Kira-kira ${n(Math.round((menitBasket * K.basket.kkal) / 10) * 10)} kkal terbakar. Target makanmu tetap, karena latihan sudah dihitung di dalamnya.`;
+function lembarBasket() {
+  const b = K.basket, ada = b.menit !== null;
+  menitBasket = b.menit ?? 60;
+  bukaLembar('Main basket', `<div class="peraga" data-peraga="basket" data-pola="lari"></div>
+    <p class="redup">Berapa menit kamu main? Waktu istirahat di pinggir lapangan tidak usah dihitung.</p>
+    <div class="langkah besar"><button data-a="basket-menit" data-d="-5" aria-label="Kurangi 5 menit">−</button><output>${menitBasket}</output><button data-a="basket-menit" data-d="5" aria-label="Tambah 5 menit">+</button></div>
+    <div class="chip" style="justify-content:center;margin:-6px 0 18px">${[30, 60, 90, 120].map((m) => `<button data-a="basket-menit" data-m="${m}" aria-label="${m} menit">${m}</button>`).join('')}</div>
+    <p class="kecil redup" id="kkal-basket" style="margin-bottom:18px">${kkalBasket()}</p>
+    <div class="deret">${ada ? '<button class="tombol sunyi" data-a="hapus-basket">Tidak jadi main</button>' : ''}<button class="tombol utama" data-a="simpan-basket">Simpan</button></div>`);
+  hidupkan(lembar);
+}
 /** Hari-hari bolos seminggu terakhir yang masih bisa diberi alasan. */
 const hariBolos = () => [...(K.hukuman.ancaman ? [kemarinnya()] : []), ...K.hukuman.daftar.map((x) => x.tanggal).reverse()];
 const kemarinnya = () => { const d = new Date(K.hari + 'T12:00:00'); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -805,7 +827,7 @@ function lembarTidur() {
     ${t.seminggu.length > 1 ? `<div class="tidur" role="img" aria-label="Lama tidur ${t.seminggu.length} malam terakhir">${t.seminggu.map((x) => `<div>${n(x.menit / 60, 1)}<i class="${x.menit < 360 ? 'kurang' : ''}" style="height:${(x.menit / maks) * 88}px"></i>${HARI[new Date(x.tanggal + 'T12:00:00').getDay()]}</div>`).join('')}</div><p class="kecil redup">Rata-rata ${jamMenit(Math.round(rata))} semalam.</p>` : ''}`);
 }
 const latihan = buatLatihan({
-  d: $('#latihan'), keadaan: () => K, lakukan, n, esc, jumlah, beres: gerakBeres, berwaktu, kabari, selesai: () => { if (K?.profil) gambar(); },
+  d: $('#latihan'), keadaan: () => K, lakukan, n, esc, jumlah, beres: gerakBeres, berwaktu, kabari, isiBasket: lembarBasket, selesai: () => { if (K?.profil) gambar(); },
   isiHasil: (g, ke, hasil) => {
     hasilUbah = { gerak: g.id, ke, hasil, langkah: g.satuan === 'km' ? 0.1 : g.satuan === 'detik' ? 5 : 1 };
     lembarHasil(g.ujian ? g.nama : `${g.nama}, set ${ke + 1}`, g.ujian ? `Lawanmu sanggup ${n(g.total, 1)} ${g.satuan}. Berapa hasilmu?` : `Targetnya ${n(g.set[ke].target, 1)} ${g.satuan}. Berapa yang selesai?`, false);
@@ -843,7 +865,16 @@ const AKSI = {
   lewati: () => { hentikanHitung(); if (lewatSelesai) { const s = lewatSelesai; lewatSelesai = null; s(); } },
   'ubah-profil': () => bukaLembar('Profil dan jadwal', formProfil(K.profil)),
 
+  basket: lembarBasket,
+  'basket-menit': (d) => {
+    menitBasket = d.m ? Number(d.m) : Math.min(300, Math.max(5, menitBasket + Number(d.d)));
+    $('output', lembar).textContent = menitBasket;
+    $('#kkal-basket').textContent = kkalBasket();
+  },
+  'simpan-basket': async () => { if (await lakukan('quest/basket', { menit: menitBasket })) { tutupLembar(); if (latihan.terbuka) latihan.sesudahSet(); } },
+  'hapus-basket': async () => { if (await lakukan('quest/basket', { menit: null })) tutupLembar(); },
   set: async (d) => {
+    if (d.g === 'basket') return lembarBasket();
     const g = K.quest.gerak.find((x) => x.id === d.g), i = Number(d.i), s = g.set[i];
     if (g.ujian) {
       const isi = () => { hasilUbah = { gerak: g.id, ke: i, hasil: s.hasil ?? g.total, langkah: g.satuan === 'km' ? 0.1 : 1 }; lembarHasil(g.nama, `Lawanmu sanggup ${n(g.total, 1)} ${g.satuan}. Berapa hasilmu?`, s.hasil !== null); };

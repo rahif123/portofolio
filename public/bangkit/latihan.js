@@ -8,7 +8,7 @@ const LAMBANG = { nyala: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9a4 4 
 const RASA = { ringan: 'Ringan', pas: 'Pas', berat: 'Berat', nyeri: 'Ada yang nyeri' };
 const jam = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s));
 
-export function buatLatihan({ d, keadaan, lakukan, isiHasil, n, esc, jumlah, beres, berwaktu, kabari, selesai }) {
+export function buatLatihan({ d, keadaan, lakukan, isiHasil, isiBasket, n, esc, jumlah, beres, berwaktu, kabari, selesai }) {
   const isi = d.querySelector('div');
   let L = null, detik = 0, kunci = null;
   const q = () => keadaan().quest;
@@ -99,6 +99,8 @@ export function buatLatihan({ d, keadaan, lakukan, isiHasil, n, esc, jumlah, ber
   const tombol = (a, t, lain = '') => `<button class="tombol utama penuh" data-a="lat-${a}" ${lain}>${t}</button>`;
   const tautan = (a, t) => `<button class="tautan" data-a="lat-${a}">${t}</button>`;
 
+  const bisaBasket = (g) => keadaan().basket.boleh && keadaan().basket.menit === null && g.nama === keadaan().basket.ganti;
+
   const LAYAR = {
     hangat: () => [sosok({ id: 'hangat' }), 'Pemanasan', 'Lompat bintang, putar bahu, jalan di tempat. Sampai badan terasa hangat.', besar('<span data-jam></span>', 'sampai set pertama'), waktu + tombol('maju', 'Sudah hangat, mulai'), ''],
     set: () => {
@@ -106,7 +108,7 @@ export function buatLatihan({ d, keadaan, lakukan, isiHasil, n, esc, jumlah, ber
       const ket = g.ujian ? `${satuan(g)}, sanggupnya lawanmu` : g.satuan === 'km' ? (g.peraga === 'jalan' ? 'km, jalan cepat' : 'km, boleh diselingi jalan') : satuan(g);
       return [sosok(g), esc(g.nama), `${setKe(g, i)}${i === 0 && g.caranya ? `<span class="cara">${esc(g.caranya)}</span>` : ''}`, besar(n(s.target, 1), ket),
         w ? tombol('mulai-waktu', g.ujian ? `Mulai ${keadaan().ujian.menit} menit` : 'Mulai') : tombol(g.ujian ? 'isi' : 'selesai', g.ujian ? 'Catat jarak' : 'Selesai'),
-        (w || g.ujian ? '' : tautan('isi', 'Hasilnya beda')) + tautan('lewat', 'Lewati gerakan')];
+        (w || g.ujian ? '' : tautan('isi', 'Hasilnya beda')) + (bisaBasket(g) ? tautan('basket', 'Ganti basket') : '') + tautan('lewat', 'Lewati gerakan')];
     },
     siap: () => { const { g, i } = kini(); return [sosok(g), esc(g.nama), setKe(g, i), besar('<span data-jam></span>', 'ambil posisi'), waktu + tombol('batal-waktu', 'Batal'), '']; },
     hitung: () => { const { g, i } = kini(); return [sosok(g), esc(g.nama), setKe(g, i), besar('<span data-jam></span>', g.ujian ? `lawanmu sanggup ${n(g.total, 1)} ${satuan(g)}` : g.satuan === 'detik' ? 'tahan sampai habis' : 'terus sampai habis'), waktu + tombol('henti-waktu', g.ujian ? 'Selesai' : 'Berhenti di sini'), '']; },
@@ -152,6 +154,7 @@ export function buatLatihan({ d, keadaan, lakukan, isiHasil, n, esc, jumlah, ber
     'lat-maju': () => { bunyi('mulai'); maju(); },
     'lat-selesai': () => catat(kini().s.target),
     'lat-isi': () => tanya(),
+    'lat-basket': () => isiBasket(),
     'lat-lewat': () => { L.lewati.add(L.g); maju(); },
     'lat-balik': () => { L.lewati.clear(); maju(); },
     'lat-tambah': () => { L.habis += 15000; L.lama += 15; L.sebut = null; },

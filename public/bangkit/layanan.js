@@ -83,7 +83,7 @@ export class Layanan {
   // ---------- quest ----------
 
   /** Sesi berikutnya baru muncul sesudah sesi yang ini dikerjakan, jadi hari yang terlewat tidak melompati gerakan. */
-  #giliran() { return this.g.semuaQuest().filter((q) => q.tanggal < this.hari && q.jenis === 'latihan' && A.adaHasil(q)).length; }
+  #giliran() { return this.g.semuaQuest().filter((q) => q.tanggal < this.hari && q.jenis === 'latihan' && A.adaHasil(q) && !A.hanyaBasket(q)).length; }
 
   siapkanHari() {
     const tanggal = this.hari;
@@ -120,7 +120,7 @@ export class Layanan {
   tandai({ gerak, ke, hasil }) {
     const q = this.siapkanHari();
     if (q.selesai) throw new Salah('Quest hari ini sudah diakhiri.');
-    const s = q.gerak.find((g) => g.id === gerak)?.set[ke];
+    const s = gerak !== 'basket' && q.gerak.find((g) => g.id === gerak)?.set[ke];
     if (!s) throw new Salah('Set itu tidak ada di quest hari ini.');
     if (hasil !== null && !angka(hasil, 0, 500)) throw new Salah('Jumlahnya tidak masuk akal.');
     s.hasil = hasil === null ? null : Math.round(hasil * 10) / 10;
@@ -140,12 +140,24 @@ export class Layanan {
     this.#tutupQuest(q, rasa);
   }
 
-  #tutupQuest(q, rasa) {
-    const rekap = A.rekapMakan(this.g.semuaMakan());
-    const kurangMakan = A.kurangMakan(rekap, q.gizi, q.tanggal);
+  /** Lama main basket hari ini. Boleh dicatat, diubah, atau dibatalkan (menit = null) walaupun latihannya sudah diakhiri. */
+  basket({ menit }) {
+    const q = this.siapkanHari();
+    if (q.ujian && !q.selesai) throw new Salah('Akhiri ujiannya dulu, baru catat basketmu.');
+    if (menit !== null && !angka(menit, 5, 300)) throw new Salah('Lama mainnya antara 5 dan 300 menit.');
+    const { izin: _, ...baru } = A.pasangBasket(q, menit === null ? null : Math.round(menit));
+    this.g.simpanQuest(baru);
+    // porsi sudah dihitung saat latihan diakhiri, jadi dihitung ulang seolah basketnya dicatat sebelum itu
+    const t = this.g.ambil('sebelumTutup');
+    if (q.selesai && !q.ujian && t?.tanggal === q.tanggal) this.#tutupQuest(baru, q.rasa, t);
+  }
+
+  #tutupQuest(q, rasa, sebelum) {
+    const { porsi: lama, kurangMakan } = sebelum ?? { porsi: this.g.ambil('porsi'), kurangMakan: A.kurangMakan(A.rekapMakan(this.g.semuaMakan()), q.gizi, q.tanggal) };
+    this.g.simpan('sebelumTutup', { tanggal: q.tanggal, porsi: lama, kurangMakan });
     // kalau ada yang nyeri, hasil ujian bukan kemampuan sebenarnya
     const ujian = q.ujian && rasa !== 'nyeri';
-    const { porsi, catatan } = ujian ? A.kalibrasi(this.g.ambil('porsi'), q) : A.sesuaikan(this.g.ambil('porsi'), q, { rasa, kurangMakan });
+    const { porsi, catatan } = ujian ? A.kalibrasi(lama, q) : A.sesuaikan(lama, q, { rasa, kurangMakan });
     this.g.simpan('porsi', porsi);
     this.g.simpan('kabar', { tanggal: q.tanggal, isi: catatan });
     this.g.simpanQuest({ ...q, selesai: true, rasa });
@@ -462,6 +474,8 @@ export class Layanan {
       atribut: A.atribut({ quest, rekap, tanggal }),
       rentetan: A.rentetan({ quest, hari: profil.hari, mulai: profil.mulai, tanggal }),
       quest: { ...questHari, gerak: questHari.gerak.map((g) => ({ ...g, caranya: VARIASI[A.idGerak(g)]?.cara, peraga: A.idGerak(g) })), beres: A.questBeres(questHari), exp: A.expQuest(questHari) },
+      basket: { menit: questHari.gerak.find((g) => g.id === 'basket')?.set[0].hasil ?? null, ganti: (questHari.gerak.find((g) => g.id === 'basket')?.ganti ?? A.digantiBasket(questHari))?.nama ?? null,
+        boleh: !questHari.ujian || questHari.selesai, kkal: A.kkalBasket(kg) },
       riwayat: A.riwayatHari({ quest, mulai: profil.mulai, tanggal, potong: hukum.potong }), perkembangan: A.perkembangan(quest, tanggal), hadiah: A.EXP,
       hukuman: {
         ancaman: hukum.ancaman, segel: hukum.segel, beruntun: hukum.beruntun, aturan: A.HUKUMAN, sisaHalangan: this.#sisaHalangan(),

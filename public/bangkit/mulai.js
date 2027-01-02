@@ -79,10 +79,11 @@ async function buatRiwayat() {
     }
     if (!i) break;
     simulasi = pada(17);
+    if (hari % 14 === 3) l.basket({ menit: 60 });
     const q = l.keadaan().quest;
     if (q.jenis === 'latihan' && hari === 23) { l.izin({ tanggal: l.hari, alasan: 'sakit' }); continue; }
     if (q.jenis === 'latihan' && hari >= 37 && !bolos) { bolos = true; continue; }     // satu kali bolos
-    for (const g of q.gerak) if (g.id !== 'penalti') g.set.forEach((s, ke) => l.tandai({ gerak: g.id, ke, hasil: s.target }));
+    for (const g of q.gerak) if (g.id !== 'penalti' && g.id !== 'basket') g.set.forEach((s, ke) => l.tandai({ gerak: g.id, ke, hasil: s.target }));
     if (q.jenis === 'latihan') l.akhiri({ rasa: hari % 4 ? 'pas' : 'ringan' });
   }
   simulasi = null;

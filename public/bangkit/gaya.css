@@ -256,8 +256,9 @@ input[type=time] { width: 100%; min-height: 56px; padding: 10px 12px; background
 .peraga .lantai, .peraga .benda path, .peraga .beban { fill: none; stroke: var(--sekat); stroke-width: 2; stroke-linecap: round; }
 .peraga .benda path { stroke: var(--redup); stroke-width: 3; }
 .peraga .beban { stroke: var(--es); stroke-width: 4; }
+.peraga .bola { fill: var(--malam); stroke: var(--es); stroke-width: 3; }
 .peraga svg text { font-size: 9px; }
-.gerak .peraga { height: 170px; margin: 4px 0 10px; }
+.gerak .peraga, #lembar .peraga { height: 170px; margin: 4px 0 10px; }
 
 /* Panduan latihan layar penuh */
 #latihan { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; background: var(--malam); overflow: hidden; }
@@ -280,7 +281,7 @@ input[type=time] { width: 100%; min-height: 56px; padding: 10px 12px; background
 .bawah .tombol.utama { min-height: 68px; font-size: 20px; }
 .sisa-waktu { height: 4px; background: var(--sekat); margin-bottom: 14px; }
 .sisa-waktu i { display: block; height: 100%; background: var(--terang); }
-.kecil-kecil { display: flex; justify-content: space-between; min-height: 48px; padding-top: 4px; }
+.kecil-kecil { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; min-height: 48px; padding-top: 4px; }
 .kecil-kecil > :only-child { margin: 0 auto; }
 #latihan [data-fase=akhir] { overflow-y: auto; }
 #latihan [data-fase=hasil] .panggung { flex: 0 0 24px; }
@@ -349,4 +350,4 @@ nav { bottom: 68px; }
 main { padding-bottom: 176px; }
 #istirahat { bottom: 133px; }
 #kabar { bottom: 152px; }
-#latihan > div:first-child { padding-bottom: 64px; }
+@media (min-height: 481px) { #latihan > div:first-child { padding-bottom: 64px; } }

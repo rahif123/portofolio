@@ -3,6 +3,7 @@ export const AKSI = {
   profil: (l, b) => l.simpanProfil(b),
   'quest/set': (l, b) => l.tandai(b),
   'quest/akhiri': (l, b) => l.akhiri(b),
+  'quest/basket': (l, b) => l.basket(b),
   'quest/izin': (l, b) => l.izin(b),
   'quest/batal-izin': (l) => l.batalIzin(),
   'ujian/mulai': (l) => l.mulaiUjian(),

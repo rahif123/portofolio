@@ -33,6 +33,8 @@ export const VARIASI = {
   lari: { pola: 'lari', nama: 'Lari', faktor: 1, satuan: 'km', cara: 'Lari santai, masih bisa mengobrol. Boleh diselingi jalan kapan saja.' },
   jalan: { pola: 'lari', nama: 'Jalan cepat', faktor: 1, satuan: 'km', cara: 'Jalan cepat sampai napas agak terengah, tetapi masih bisa bicara.' },
   tinju: { pola: 'lari', nama: 'Shadow boxing', faktor: 4, satuan: 'menit', min: 4, cara: 'Pukul bayangan sambil terus melangkah. Dua menit per ronde, jaga siku tetap dekat badan. Tidak perlu alat.' },
+  // tidak masuk sesi mana pun: dicatat sendiri sesudah main, lihat pasangBasket di aturan.js
+  basket: { pola: 'lari', nama: 'Basket', satuan: 'menit', cara: 'Pemanasan lima menit dulu, terutama pergelangan kaki dan lutut. Minum tiap jeda, dan berhenti kalau lapangannya licin.' },
 };
 
 /** Tiga sesi bergiliran. Tiap sesi melatih seluruh tubuh, tetapi dengan gerakan yang berbeda. */

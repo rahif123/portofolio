@@ -284,13 +284,44 @@ export const hasilGerak = (g) => bulat1(g.set.reduce((a, s) => a + (s.hasil ?? 0
 export const polaDari = (g) => g.pola ?? (g.id in POLA ? g.id : null);
 const gerakDasar = (g) => g.id === polaDari(g) || ['superman', 'lutut', 'jalan'].includes(g.id);
 /** Hasil dalam hitungan gerakan dasar, misalnya 10 pike push-up = 20 push-up. */
-export const setaraDari = (g) => (g.total ? (hasilGerak(g) / g.total) * (g.setara ?? g.total) * bobot(g) : 0);
+export const setaraDari = (g) => {
+  const bagian = g.total ? hasilGerak(g) / g.total : 0;
+  // main basket dua jam tetap senilai lari yang digantikannya, tidak lebih
+  return (g.id === 'basket' ? Math.min(1, bagian) : bagian) * (g.setara ?? g.total) * bobot(g);
+};
 const bobot = (g) => (g.cara === 'lutut' ? 0.25 : g.cara === 'jalan' ? 0.4 : 1);
+/** Waktu shadow boxing tidak disamakan dengan jarak lari; basket membawa nilai lari yang digantikannya. */
+const ikutDihitung = (g) => g.satuan !== 'menit' || g.id === 'basket';
 /** Saat ujian tidak ada target yang harus dikejar: gerakannya beres begitu hasilnya dicatat. */
 export const gerakBeres = (g) => (g.ujian ? hasilGerak(g) > 0 : hasilGerak(g) >= g.total);
 /** Penalti sengaja tidak ikut dihitung: ia hanya menyelamatkan rentetan. */
 export const questBeres = (q) => q.gerak.filter((g) => g.id !== 'penalti').every(gerakBeres);
 export const adaHasil = (q) => q.gerak.some((g) => hasilGerak(g) > 0);
+
+// ---------- basket ----------
+
+/** Kardio yang belum dikerjakan, atau jalan santai di hari pemulihan. Gerakan ujian tidak bisa diganti. */
+export const digantiBasket = (q) => q.gerak.find((g) => g.id !== 'basket' && !g.ujian && (polaDari(g) === 'lari' || g.id === 'santai') && !hasilGerak(g)) ?? null;
+/** Hari yang isinya hanya basket: latihan kekuatannya belum tersentuh sama sekali. */
+export const hanyaBasket = (q) => q.gerak.some((g) => g.id === 'basket') && q.gerak.every((g) => g.id === 'basket' || g.id === 'penalti' || !hasilGerak(g));
+/** Perkiraan kalori di atas kebutuhan istirahat: basket sekitar 6,5 MET. */
+export const kkalBasket = (kg) => (5.5 * kg) / 60;
+
+/**
+ * Mencatat main basket, mengubah lamanya, atau membatalkannya (menit = null).
+ * Kalau kardio hari itu belum dikerjakan, basket menggantikannya: 10 menit main kira-kira seberat lari 1 km.
+ * Kalau sudah, basket menjadi tambahan dan tidak mengubah tuntas tidaknya quest.
+ */
+export function pasangBasket(q, menit) {
+  const lama = q.gerak.find((g) => g.id === 'basket');
+  const gerak = q.gerak.flatMap((g) => (g !== lama ? [g] : g.ganti ? [g.ganti] : []));
+  if (menit === null) return { ...q, gerak };
+  const ganti = digantiBasket({ gerak });
+  const km = ganti?.pola || ganti?.id === 'lari' ? ganti.setara ?? ganti.total : 0;
+  const total = ganti ? jepit(Math.round(km * 2) * 5, 20, 60) : menit;
+  const basket = { id: 'basket', pola: 'lari', cara: km ? ganti.cara : undefined, nama: VARIASI.basket.nama, satuan: 'menit', total, setara: km, ganti, set: [{ target: total, hasil: menit }] };
+  return { ...q, gerak: ganti ? gerak.map((g) => (g === ganti ? basket : g)) : [...gerak, basket] };
+}
 
 /**
  * Porsi berikutnya sesudah satu sesi latihan.
@@ -298,6 +329,7 @@ export const adaHasil = (q) => q.gerak.some((g) => hasilGerak(g) > 0);
  */
 export function sesuaikan(porsi, quest, { rasa, kurangMakan = false }) {
   const baru = structuredClone(porsi);
+  if (hanyaBasket(quest) && rasa !== 'nyeri') return { porsi: baru, catatan: ['Porsi tetap. Latihan kekuatan hari ini menunggu di hari latihan berikutnya.'] };
   const catatan = [];
   let ditahan = false, mentok = false;
   const ringan = !!quest.ringan;                  // porsi yang sudah dikurangi tidak bisa dijadikan ukuran
@@ -322,6 +354,7 @@ export function sesuaikan(porsi, quest, { rasa, kurangMakan = false }) {
   for (const g of quest.gerak) {
     const pola = polaDari(g), p = baru[pola];
     if (!p || p.cara !== g.cara) continue;
+    if (g.id === 'basket' && rasa !== 'nyeri') continue;      // main basket bukan ukuran jarak lari
     const lama = p.total;
     const beres = gerakBeres(g);
     const lari = pola === 'lari';
@@ -433,8 +466,8 @@ export function kurangMakan(rekap, gizi, tanggal) {
 
 export const EXP = { gerak: 20, quest: 40, pulih: 30, makan: 5, kalori: 25, cek: 60 };
 
-/** EXP dari satu quest saja, tanpa makan dan hukuman. */
-export const expQuest = (q) => (q.jenis === 'latihan' ? q.gerak.filter((g) => g.id !== 'penalti' && gerakBeres(g)).length * EXP.gerak : 0)
+/** EXP dari satu quest saja, tanpa makan dan hukuman. Basket bernilai satu gerakan, juga di hari pemulihan. */
+export const expQuest = (q) => q.gerak.filter((g) => g.id !== 'penalti' && (q.jenis === 'latihan' || g.id === 'basket') && gerakBeres(g)).length * EXP.gerak
   + (questBeres(q) ? (q.jenis === 'latihan' ? EXP.quest : EXP.pulih) : 0) + (menangUjian(q) ? UJIAN.menang : 0);
 
 export function hitungExp({ quest, rekap, cek, tanggal, potong = new Map() }) {
@@ -523,7 +556,7 @@ export function atribut({ quest, rekap, tanggal }) {
     if (selisihHari(q.tanggal, tanggal) > 42) continue;
     for (const g of q.gerak) {
       const pola = polaDari(g);
-      if (pola && g.satuan !== 'menit') t[pola] = Math.max(t[pola], setaraDari(g));
+      if (pola && ikutDihitung(g)) t[pola] = Math.max(t[pola], setaraDari(g));
     }
   }
   const bagian = (k) => Math.min(1, t[k] / POLA[k].puncak);
@@ -548,7 +581,7 @@ const volume = (quest, tinju) => {
   const v = Object.fromEntries(DASAR.map((k) => [k, 0]));
   for (const q of quest) for (const g of q.gerak) {
     const pola = polaDari(g);
-    if (pola && (tinju || g.satuan !== 'menit')) v[pola] += setaraDari(g);
+    if (pola && (tinju || ikutDihitung(g))) v[pola] += setaraDari(g);
   }
   for (const k of DASAR) v[k] = k === 'lari' ? bulat1(v[k]) : Math.round(v[k]);
   return v;

@@ -66,6 +66,11 @@ const GERAK = {
     const pukul = (x) => Math.max(0, Math.sin(x * 2 * Math.PI)) ** 2, a = pukul(t), b = pukul(t + 0.5), g = { a: 8, d: 17 }, h = { a: -6, d: 41.5 };
     return { p: [96 + 3 * a + 2 * b, 77 + 1.5 * Math.sin(t * 4 * Math.PI)], b: -84 + 5 * a + 3 * b, t: campur(g, h, a), u: campur(g, h, b), k: [82, 125], j: [116, 126], f: 10, fj: 4 };
   }],
+  // mendribel: bola jatuh dari telapak, memantul di lantai, lalu kembali
+  basket: [820, (t) => {
+    const s = 1 - Math.abs(2 * t - 1), y = 87 + 35 * s ** 1.5;
+    return { p: [92, 86 + gelombang(t) * 1.5], b: -74, t: [124, 75 + 4 * Math.sin(t * Math.PI * 2) ** 2 * (t < 0.5 ? 1 : 0.4)], u: { a: 50, d: 30 }, k: [78, 125], j: [108, 126], f: 8, fj: 4, bola: [127, y] };
+  }],
   hangat: [1100, (t) => {
     const s = gelombang(t), a = 72 - 150 * s, k = 84 - 16 * s;
     return { p: [100, 74 + 4 * s * (1 - s) - 2 * s + (1 - Math.sin(rad(k))) * 53], b: -90, w: 14, t: { a, d: 41.6 }, u: { a: 180 - a, d: 41.6 }, k: { a: k, d: 53.9 }, j: { a: 180 - k, d: 53.9 }, f: 60, fj: 120, sk: [1, -1] };
@@ -124,10 +129,11 @@ function bangun(el) {
   const id = el.dataset.peraga, [lama, pose, benda = '', beban] = GERAK[id] ?? GERAK.regang;
   const rebah = pose(0).b > -40;
   const sorot = new Set((SOROT[el.dataset.pola] ?? '').split(' '));
-  el.innerHTML = `<svg viewBox="${rebah && id !== 'row' ? '12 44 176 96' : '20 -18 160 156'}" aria-hidden="true">${id === 'salju' ? '<text x="100" y="-6" text-anchor="middle">Dilihat dari atas</text>' : '<path class="lantai" d="M0 131h200"/>'}<g class="benda">${benda}</g>${LAPIS.map(([l, isi]) => `<g class="${l.endsWith('2') && !pose(0).w ? 'jauh' : ''}"><path class="tepi"/>${isi.map((b) => `<path class="${sorot.has(b) ? 'sorot' : ''}"/>`).join('')}</g>`).join('')}<circle class="mata" r="1.5"/>${beban ? '<path class="beban"/>' : ''}</svg>`;
-  const g = [...el.querySelectorAll('svg > g')].slice(1).map((x) => [...x.children]), mata = el.querySelector('.mata'), b = el.querySelector('.beban');
+  el.innerHTML = `<svg viewBox="${rebah && id !== 'row' ? '12 44 176 96' : '20 -18 160 156'}" aria-hidden="true">${id === 'salju' ? '<text x="100" y="-6" text-anchor="middle">Dilihat dari atas</text>' : '<path class="lantai" d="M0 131h200"/>'}<g class="benda">${benda}</g>${LAPIS.map(([l, isi]) => `<g class="${l.endsWith('2') && !pose(0).w ? 'jauh' : ''}"><path class="tepi"/>${isi.map((b) => `<path class="${sorot.has(b) ? 'sorot' : ''}"/>`).join('')}</g>`).join('')}<circle class="mata" r="1.5"/>${beban ? '<path class="beban"/>' : ''}${pose(0).bola ? '<circle class="bola" r="8"/>' : ''}</svg>`;
+  const g = [...el.querySelectorAll('svg > g')].slice(1).map((x) => [...x.children]), mata = el.querySelector('.mata'), b = el.querySelector('.beban'), bola = el.querySelector('.bola');
   return { lama, gambar(t) {
-    const r = rangka(pose(t));
+    const q = pose(t), r = rangka(q);
+    if (bola) { bola.setAttribute('cx', f1(q.bola[0])); bola.setAttribute('cy', f1(q.bola[1])); }
     LAPIS.forEach(([l, isi], i) => {
       const d = isi.map((x) => r[l][x]);
       g[i][0].setAttribute('d', d.join(''));
